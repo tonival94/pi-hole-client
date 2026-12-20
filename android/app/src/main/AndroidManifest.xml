@@ -5,7 +5,7 @@
     <!-- Android 13+: without it, toasts from the widget (background) are suppressed -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="Pi-hole client"
+        android:label="pihole_av"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

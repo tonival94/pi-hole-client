@@ -54,7 +54,7 @@ class _PiHoleClientState extends State<PiHoleClient> {
       builder: (lightDynamic, darkDynamic) {
         return MaterialApp.router(
           routerConfig: _router,
-          title: 'Pi-hole client',
+          title: 'pihole_av',
           theme: lightTheme(lightDynamic),
           darkTheme: darkTheme(darkDynamic),
           themeMode: selectedTheme,

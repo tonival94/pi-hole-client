@@ -768,5 +768,17 @@
   "accessTimerAutoEnable": "Automatisch wieder aktivieren",
   "accessTimerAutoEnableHelper": "Wenn aus, deaktiviert das Widget Pi-hole unbegrenzt: Es bleibt deaktiviert, bis du es aktivierst.",
   "accessTimerPresetDuplicate": "Diese Zeit ist schon in der Liste",
-  "blocking": "Blockierung"
+  "blocking": "Blockierung",
+  "disableTimersDevices": "Geräte",
+  "disableTimersDevicesHelper": "Wähle, für welche Geräte das Widget und die Schaltfläche zum Deaktivieren die Blockierung aufheben. Für die anderen bleibt Pi-hole aktiv. Ohne Auswahl wird Pi-hole für alle deaktiviert.",
+  "disableTimersDevicesAll": "Alle Geräte",
+  "disableTimersDevicesNeedServer": "Verbinde dich zuerst mit einem Pi-hole-v6-Server.",
+  "devicePickerTitle": "Geräte auswählen",
+  "devicePickerThisPhone": "Dieses Telefon",
+  "devicePickerEmpty": "Pi-hole hat noch kein Gerät gesehen.",
+  "devicePickerLoadError": "Die Geräte konnten nicht von Pi-hole geladen werden.",
+  "devicePickerSaved": "Geräte gespeichert",
+  "devicePickerNotSaved": "Geräte konnten nicht gespeichert werden",
+  "devicesDisabled": "{count, plural, =1{Pi-hole für 1 Gerät deaktiviert} other{Pi-hole für {count} Geräte deaktiviert}}",
+  "devicesSessionExpired": "Die Sitzung ist abgelaufen. Verbinde dich erneut mit dem Server und versuche es noch einmal."
 }

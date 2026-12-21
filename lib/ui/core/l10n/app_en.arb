@@ -768,5 +768,17 @@
   "accessTimerAutoEnable": "Re-enable automatically",
   "accessTimerAutoEnableHelper": "When off, the widget disables Pi-hole indefinitely: it stays disabled until you enable it.",
   "accessTimerPresetDuplicate": "This time is already in the list",
-  "blocking": "Blocking"
+  "blocking": "Blocking",
+  "disableTimersDevices": "Devices",
+  "disableTimersDevicesHelper": "Choose which devices the widget and the disable button take off blocking. Pi-hole stays on for the others. With none chosen, Pi-hole is disabled for everyone.",
+  "disableTimersDevicesAll": "All devices",
+  "disableTimersDevicesNeedServer": "Connect to a Pi-hole v6 server first.",
+  "devicePickerTitle": "Choose devices",
+  "devicePickerThisPhone": "This phone",
+  "devicePickerEmpty": "Pi-hole hasn't seen any device yet.",
+  "devicePickerLoadError": "Couldn't load the devices from Pi-hole.",
+  "devicePickerSaved": "Devices saved",
+  "devicePickerNotSaved": "Devices could not be saved",
+  "devicesDisabled": "{count, plural, =1{Pi-hole disabled for 1 device} other{Pi-hole disabled for {count} devices}}",
+  "devicesSessionExpired": "The session has expired. Reconnect to the server and try again."
 }

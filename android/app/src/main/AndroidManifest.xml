@@ -4,6 +4,10 @@
     <uses-permission android:name="android.permission.VIBRATE"/>
     <!-- Android 13+: without it, toasts from the widget (background) are suppressed -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Per-device disable: the phone puts the devices back on blocking at the
+         end time, so it needs an exact alarm (also with the screen off). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <application
         android:label="pihole_av"
         android:name="${applicationName}"
@@ -101,6 +105,9 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <receiver
+            android:name=".widget.bypass.DeviceRestoreReceiver"
+            android:exported="false"/>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

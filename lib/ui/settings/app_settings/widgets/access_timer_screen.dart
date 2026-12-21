@@ -1,11 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:pi_hole_client/domain/model/server/api_versions.dart';
 import 'package:pi_hole_client/ui/core/l10n/generated/app_localizations.dart';
 import 'package:pi_hole_client/ui/core/ui/components/section_label.dart';
 import 'package:pi_hole_client/ui/core/ui/helpers/snackbar.dart';
 import 'package:pi_hole_client/ui/core/view_models/app_config_viewmodel.dart';
+import 'package:pi_hole_client/ui/core/view_models/servers_viewmodel.dart';
+import 'package:pi_hole_client/ui/settings/app_settings/widgets/device_picker_screen.dart';
 import 'package:pi_hole_client/utils/access_timer.dart';
+import 'package:pi_hole_client/utils/device_bypass.dart';
 import 'package:provider/provider.dart';
 
 /// Settings > App > Advanced settings > "Disable timers".
@@ -33,6 +37,9 @@ class _AccessTimerScreenState extends State<AccessTimerScreen> {
   AccessTimerState? _state;
   bool _saving = false;
 
+  /// Devices taken off blocking instead of everyone (empty = everyone).
+  List<BypassDevice> _devices = const [];
+
   @override
   void initState() {
     super.initState();
@@ -49,16 +56,31 @@ class _AccessTimerScreenState extends State<AccessTimerScreen> {
     super.dispose();
   }
 
+  /// Selected Pi-hole v6 server: devices can only be chosen there.
+  String? get _deviceServerAddress {
+    final server = context.read<ServersViewModel>().selectedServer;
+    if (server == null || server.apiVersion != SupportedApiVersions.v6) {
+      return null;
+    }
+    return server.address;
+  }
+
   Future<void> _load() async {
+    final address = _deviceServerAddress;
     final state = await AccessTimer.get();
+    final devices = address == null
+        ? const <BypassDevice>[]
+        : await DeviceBypass.getDevices(address);
     if (!mounted) return;
     setState(() {
+      _devices = devices;
       _state = state;
       _autoEnable = state.disableHours > 0;
-      _disableController.text = (state.disableHours > 0
-              ? state.disableHours
-              : AccessTimer.defaultDisableHours)
-          .toString();
+      _disableController.text =
+          (state.disableHours > 0
+                  ? state.disableHours
+                  : AccessTimer.defaultDisableHours)
+              .toString();
       _cooldownController.text = state.cooldownHours.toString();
       for (var i = 0; i < _presetControllers.length; i++) {
         _presetControllers[i].text = state.disablePresetsMinutes[i].toString();
@@ -115,9 +137,10 @@ class _AccessTimerScreenState extends State<AccessTimerScreen> {
     if (disableHours == null || cooldownHours == null || !_presetsValid) {
       return;
     }
-    final presets =
-        List.generate(_presetControllers.length, (i) => _presetMinutes(i)!)
-          ..sort();
+    final presets = List.generate(
+      _presetControllers.length,
+      (i) => _presetMinutes(i)!,
+    )..sort();
 
     FocusScope.of(context).unfocus();
     final before = _formValues();
@@ -184,9 +207,7 @@ class _AccessTimerScreenState extends State<AccessTimerScreen> {
           labelText: label,
           helperText: helper,
           helperMaxLines: 4,
-          errorText: valid
-              ? errorText
-              : loc.accessTimerInvalidRange(min, max),
+          errorText: valid ? errorText : loc.accessTimerInvalidRange(min, max),
           errorMaxLines: 2,
           border: const OutlineInputBorder(
             borderRadius: BorderRadius.all(Radius.circular(10)),
@@ -194,6 +215,45 @@ class _AccessTimerScreenState extends State<AccessTimerScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _chooseDevices(String address) async {
+    final chosen = await Navigator.of(context).push<List<BypassDevice>>(
+      MaterialPageRoute(
+        builder: (_) => DevicePickerScreen(serverAddress: address),
+      ),
+    );
+    if (chosen != null && mounted) setState(() => _devices = chosen);
+  }
+
+  List<Widget> _devicesSection(AppLocalizations loc) {
+    final address = _deviceServerAddress;
+    return [
+      SectionLabel(label: loc.disableTimersDevices),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Text(
+          loc.disableTimersDevicesHelper,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
+      ListTile(
+        key: const Key('disableTimersDevices'),
+        leading: Icon(
+          _devices.isEmpty ? Icons.public_rounded : Icons.devices_rounded,
+        ),
+        title: Text(
+          address == null
+              ? loc.disableTimersDevicesNeedServer
+              : _devices.isEmpty
+              ? loc.disableTimersDevicesAll
+              : _devices.map((d) => d.label).join(', '),
+        ),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        enabled: address != null,
+        onTap: address == null ? null : () => _chooseDevices(address),
+      ),
+    ];
   }
 
   @override
@@ -255,6 +315,7 @@ class _AccessTimerScreenState extends State<AccessTimerScreen> {
             max: AccessTimer.maxCooldownHours,
             valid: cooldownValid,
           ),
+          ..._devicesSection(loc),
           SectionLabel(label: loc.accessTimerPresetsTitle),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -277,7 +338,8 @@ class _AccessTimerScreenState extends State<AccessTimerScreen> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: FilledButton(
-              onPressed: disableValid && cooldownValid && _presetsValid && !_saving
+              onPressed:
+                  disableValid && cooldownValid && _presetsValid && !_saving
                   ? _save
                   : null,
               child: Text(loc.save),

@@ -768,5 +768,17 @@
   "accessTimerAutoEnable": "Włącz ponownie automatycznie",
   "accessTimerAutoEnableHelper": "Gdy opcja jest wyłączona, widżet wyłącza Pi-hole bezterminowo: pozostaje wyłączony, dopóki go nie włączysz.",
   "accessTimerPresetDuplicate": "Ten czas jest już na liście",
-  "blocking": "Blokowanie"
+  "blocking": "Blokowanie",
+  "disableTimersDevices": "Urządzenia",
+  "disableTimersDevicesHelper": "Wybierz, dla których urządzeń widżet i przycisk wyłączania zdejmują blokowanie. Dla pozostałych Pi-hole działa dalej. Bez wyboru Pi-hole jest wyłączany dla wszystkich.",
+  "disableTimersDevicesAll": "Wszystkie urządzenia",
+  "disableTimersDevicesNeedServer": "Najpierw połącz się z serwerem Pi-hole v6.",
+  "devicePickerTitle": "Wybierz urządzenia",
+  "devicePickerThisPhone": "Ten telefon",
+  "devicePickerEmpty": "Pi-hole nie widział jeszcze żadnego urządzenia.",
+  "devicePickerLoadError": "Nie udało się wczytać urządzeń z Pi-hole.",
+  "devicePickerSaved": "Urządzenia zapisane",
+  "devicePickerNotSaved": "Nie udało się zapisać urządzeń",
+  "devicesDisabled": "{count, plural, =1{Pi-hole wyłączony dla 1 urządzenia} few{Pi-hole wyłączony dla {count} urządzeń} many{Pi-hole wyłączony dla {count} urządzeń} other{Pi-hole wyłączony dla {count} urządzenia}}",
+  "devicesSessionExpired": "Sesja wygasła. Połącz się ponownie z serwerem i spróbuj jeszcze raz."
 }

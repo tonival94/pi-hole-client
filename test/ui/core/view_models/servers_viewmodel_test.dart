@@ -9,6 +9,7 @@ import 'package:pi_hole_client/domain/model/enums.dart';
 import 'package:pi_hole_client/domain/model/query_types.dart';
 import 'package:pi_hole_client/domain/model/server/server.dart';
 import 'package:pi_hole_client/ui/core/view_models/servers_viewmodel.dart';
+import 'package:pi_hole_client/utils/device_bypass.dart';
 import 'package:pi_hole_client/utils/widget_channel.dart';
 
 import '../../../../testing/fakes/repositories/local/fake_server_repository.dart';
@@ -353,6 +354,51 @@ void main() async {
 
       expect(serversViewModel.selectedServerEnabled, true);
       expect(listenerCalled, true);
+    });
+
+    test('devices off blocking show the server as disabled', () async {
+      const channel = MethodChannel('pihole/widget');
+      var active = true;
+      DeviceBypass.debugIsSupportedOverride = true;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            if (call.method == 'getDeviceBypass') {
+              return {'active': active, 'expiresAtMs': 0};
+            }
+            return null;
+          });
+      addTearDown(() {
+        DeviceBypass.debugIsSupportedOverride = null;
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, null);
+      });
+      await serversViewModel.addServer.runAsync(server);
+      serversViewModel.setselectedServer(server: server);
+
+      serversViewModel.updateselectedServerStatus(true);
+      await serversViewModel.refreshDeviceBypass();
+
+      expect(serversViewModel.deviceBypassActive, isTrue);
+      expect(serversViewModel.selectedServerEnabled, isFalse);
+      expect(serversViewModel.selectedServerBlockingEnabled, isTrue);
+
+      active = false;
+      await serversViewModel.refreshDeviceBypass();
+
+      expect(serversViewModel.deviceBypassActive, isFalse);
+      expect(serversViewModel.selectedServerEnabled, isTrue);
+    });
+
+    test('device state of a server no longer selected is ignored', () async {
+      await serversViewModel.addServer.runAsync(server);
+      serversViewModel.setselectedServer(server: server);
+      serversViewModel.setDeviceBypassActive(true);
+      expect(serversViewModel.selectedServerEnabled, isNull);
+
+      serversViewModel.setselectedServer(server: null);
+      await serversViewModel.refreshDeviceBypass();
+
+      expect(serversViewModel.deviceBypassActive, isFalse);
     });
 
     test('deleteDbData deletes the servers data', () async {

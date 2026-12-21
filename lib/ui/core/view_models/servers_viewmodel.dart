@@ -13,6 +13,7 @@ import 'package:pi_hole_client/domain/model/query_types.dart';
 import 'package:pi_hole_client/domain/model/server/api_versions.dart';
 import 'package:pi_hole_client/domain/model/server/server.dart';
 import 'package:pi_hole_client/ui/core/ui/helpers/app_log_type_of.dart';
+import 'package:pi_hole_client/utils/device_bypass.dart';
 import 'package:pi_hole_client/utils/logger.dart';
 import 'package:pi_hole_client/utils/widget_channel.dart';
 import 'package:result_dart/result_dart.dart';
@@ -62,6 +63,11 @@ class ServersViewModel with ChangeNotifier {
   /// Selected server's enabled/disabled status (not part of domain model).
   bool? _selectedServerEnabled;
 
+  /// Some devices of the selected server are off blocking (Disable timers >
+  /// Devices). Pi-hole itself stays enabled, but for this app it counts as
+  /// disabled, so the button enables it again.
+  bool _deviceBypassActive = false;
+
   Server? _connectingServer;
   bool _unverifiedBannerDismissed = false;
 
@@ -81,7 +87,16 @@ class ServersViewModel with ChangeNotifier {
   }
 
   /// Whether the selected server is enabled (Pi-hole blocking active).
-  bool? get selectedServerEnabled => _selectedServerEnabled;
+  /// False while the chosen devices are off blocking.
+  bool? get selectedServerEnabled => _selectedServerEnabled == null
+      ? null
+      : _selectedServerEnabled! && !_deviceBypassActive;
+
+  /// Whether the chosen devices are off blocking (Pi-hole itself is on).
+  bool get deviceBypassActive => _deviceBypassActive;
+
+  /// Pi-hole's own blocking status, whatever the chosen devices.
+  bool? get selectedServerBlockingEnabled => _selectedServerEnabled;
 
   Server? get connectingServer => _connectingServer;
   bool get unverifiedBannerDismissed => _unverifiedBannerDismissed;
@@ -343,6 +358,24 @@ class ServersViewModel with ChangeNotifier {
   void updateselectedServerStatus(bool enabled) {
     if (_selectedServer != null && _selectedServerEnabled != enabled) {
       _selectedServerEnabled = enabled;
+      notifyListeners();
+    }
+    unawaited(refreshDeviceBypass());
+  }
+
+  /// Reads whether the chosen devices are off blocking (they come back on
+  /// by themselves when the time is up, also with the app closed).
+  Future<void> refreshDeviceBypass() async {
+    final address = _selectedServer?.address;
+    final active = address != null && await DeviceBypass.isActive(address);
+    // The selected server changed meanwhile: its own refresh will follow.
+    if (_selectedServer?.address != address) return;
+    setDeviceBypassActive(active);
+  }
+
+  void setDeviceBypassActive(bool active) {
+    if (_deviceBypassActive != active) {
+      _deviceBypassActive = active;
       notifyListeners();
     }
   }

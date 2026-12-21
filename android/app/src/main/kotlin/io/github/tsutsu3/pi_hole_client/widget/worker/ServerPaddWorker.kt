@@ -17,6 +17,7 @@ import io.github.tsutsu3.pi_hole_client.widget.common.piholeUrl
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetState
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetStatus
 import io.github.tsutsu3.pi_hole_client.widget.data.AccessTimerPrefs
+import io.github.tsutsu3.pi_hole_client.widget.data.DeviceBypassPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.updateFrom
 import io.github.tsutsu3.pi_hole_client.widget.ui.compact.CompactGlanceWidget
@@ -109,7 +110,10 @@ class ServerPaddWorker(
         return Result.success()
     }
 
-    private suspend fun broadcast(serverId: String, prefs: WidgetPrefs, state: WidgetState) {
+    private suspend fun broadcast(serverId: String, prefs: WidgetPrefs, paddState: WidgetState) {
+        val state = paddState.copy(
+            status = DeviceBypassPrefs.getInstance(applicationContext).effectiveStatus(serverId, paddState.status),
+        )
         AccessTimerPrefs.getInstance(applicationContext).rememberStatus(serverId, state.status)
         val glanceManager = GlanceAppWidgetManager(applicationContext)
         for ((widgetId, widget) in boundWidgets(serverId, prefs)) {

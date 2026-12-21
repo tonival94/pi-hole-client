@@ -2423,22 +2423,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get internetAccessTimer => 'Deaktivierungs-Timer';
 
   @override
-  String get internetAccessTimerDescription => 'Widget-Timer, Deaktivierungslimit und Dauern im Deaktivierungsmenü';
+  String get internetAccessTimerDescription =>
+      'Widget-Timer, Deaktivierungslimit und Dauern im Deaktivierungsmenü';
 
   @override
-  String get accessTimerDisableHours => 'Deaktivierungsdauer über das Widget (Stunden)';
+  String get accessTimerDisableHours =>
+      'Deaktivierungsdauer über das Widget (Stunden)';
 
   @override
-  String get accessTimerDisableHelper => 'Ein Tippen auf die Widget-Schaltfläche deaktiviert Pi-hole für diese Anzahl Stunden, danach wird es automatisch wieder aktiviert.';
+  String get accessTimerDisableHelper =>
+      'Ein Tippen auf die Widget-Schaltfläche deaktiviert Pi-hole für diese Anzahl Stunden, danach wird es automatisch wieder aktiviert.';
 
   @override
   String get accessTimerCooldownHours => 'Deaktivierbar einmal alle (Stunden)';
 
   @override
-  String get accessTimerCooldownHelper => 'Gilt für Widget und App, gezählt ab Beginn der vorherigen Deaktivierung. Wieder aktivieren ist immer möglich. 0 = keine Begrenzung.';
+  String get accessTimerCooldownHelper =>
+      'Gilt für Widget und App, gezählt ab Beginn der vorherigen Deaktivierung. Wieder aktivieren ist immer möglich. 0 = keine Begrenzung.';
 
   @override
-  String accessTimerInvalidRange(Object min, Object max) {
+  String accessTimerInvalidRange(Object max, Object min) {
     return 'Gib eine ganze Zahl zwischen $min und $max ein';
   }
 
@@ -2446,10 +2450,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accessTimerSaved => 'Internetzugangs-Timer gespeichert';
 
   @override
-  String get accessTimerSaveError => 'Internetzugangs-Timer konnte nicht gespeichert werden';
+  String get accessTimerSaveError =>
+      'Internetzugangs-Timer konnte nicht gespeichert werden';
 
   @override
-  String get accessTimerStatusAvailable => 'Pi-hole kann jetzt deaktiviert werden';
+  String get accessTimerStatusAvailable =>
+      'Pi-hole kann jetzt deaktiviert werden';
 
   @override
   String accessTimerCooldownActive(Object remaining) {
@@ -2457,19 +2463,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get accessTimerUnreachable => 'Pi-hole ist nicht erreichbar. Prüfe deine Verbindung.';
+  String get accessTimerNotSupported =>
+      'Der Internetzugangs-Timer ist nur unter Android verfügbar';
 
   @override
-  String get accessTimerAutoEnable => 'Automatisch wieder aktivieren';
+  String get accessTimerPresetsTitle =>
+      'Dauern im Deaktivierungsmenü (Minuten)';
 
   @override
-  String get accessTimerAutoEnableHelper => 'Wenn aus, deaktiviert das Widget Pi-hole unbegrenzt: Es bleibt deaktiviert, bis du es aktivierst.';
-
-  @override
-  String get accessTimerPresetsTitle => 'Dauern im Deaktivierungsmenü (Minuten)';
-
-  @override
-  String get accessTimerPresetsHelper => 'Auswahl beim Deaktivieren von Pi-hole in der App. „Unbegrenzt“ ist immer verfügbar.';
+  String get accessTimerPresetsHelper =>
+      'Auswahl beim Deaktivieren von Pi-hole in der App. „Unbegrenzt“ ist immer verfügbar.';
 
   @override
   String accessTimerPresetLabel(Object number) {
@@ -2477,11 +2480,67 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get accessTimerNotSupported => 'Der Internetzugangs-Timer ist nur unter Android verfügbar';
+  String get accessTimerUnreachable =>
+      'Pi-hole ist nicht erreichbar. Prüfe deine Verbindung.';
+
+  @override
+  String get accessTimerAutoEnable => 'Automatisch wieder aktivieren';
+
+  @override
+  String get accessTimerAutoEnableHelper =>
+      'Wenn aus, deaktiviert das Widget Pi-hole unbegrenzt: Es bleibt deaktiviert, bis du es aktivierst.';
 
   @override
   String get accessTimerPresetDuplicate => 'Diese Zeit ist schon in der Liste';
 
   @override
   String get blocking => 'Blockierung';
+
+  @override
+  String get disableTimersDevices => 'Geräte';
+
+  @override
+  String get disableTimersDevicesHelper =>
+      'Wähle, für welche Geräte das Widget und die Schaltfläche zum Deaktivieren die Blockierung aufheben. Für die anderen bleibt Pi-hole aktiv. Ohne Auswahl wird Pi-hole für alle deaktiviert.';
+
+  @override
+  String get disableTimersDevicesAll => 'Alle Geräte';
+
+  @override
+  String get disableTimersDevicesNeedServer =>
+      'Verbinde dich zuerst mit einem Pi-hole-v6-Server.';
+
+  @override
+  String get devicePickerTitle => 'Geräte auswählen';
+
+  @override
+  String get devicePickerThisPhone => 'Dieses Telefon';
+
+  @override
+  String get devicePickerEmpty => 'Pi-hole hat noch kein Gerät gesehen.';
+
+  @override
+  String get devicePickerLoadError =>
+      'Die Geräte konnten nicht von Pi-hole geladen werden.';
+
+  @override
+  String get devicePickerSaved => 'Geräte gespeichert';
+
+  @override
+  String get devicePickerNotSaved => 'Geräte konnten nicht gespeichert werden';
+
+  @override
+  String devicesDisabled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pi-hole für $count Geräte deaktiviert',
+      one: 'Pi-hole für 1 Gerät deaktiviert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get devicesSessionExpired =>
+      'Die Sitzung ist abgelaufen. Verbinde dich erneut mit dem Server und versuche es noch einmal.';
 }

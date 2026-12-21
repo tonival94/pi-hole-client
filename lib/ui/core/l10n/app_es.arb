@@ -769,5 +769,17 @@
   "accessTimerAutoEnable": "Reactivar automáticamente",
   "accessTimerAutoEnableHelper": "Si está apagado, el widget desactiva Pi-hole indefinidamente: sigue desactivado hasta que lo actives.",
   "accessTimerPresetDuplicate": "Este tiempo ya está en la lista",
-  "blocking": "Bloqueo"
+  "blocking": "Bloqueo",
+  "disableTimersDevices": "Dispositivos",
+  "disableTimersDevicesHelper": "Elige en qué dispositivos el widget y el botón de desactivar quitan el bloqueo. Pi-hole sigue activo para los demás. Si no eliges ninguno, Pi-hole se desactiva para todos.",
+  "disableTimersDevicesAll": "Todos los dispositivos",
+  "disableTimersDevicesNeedServer": "Conéctate primero a un servidor Pi-hole v6.",
+  "devicePickerTitle": "Elegir dispositivos",
+  "devicePickerThisPhone": "Este teléfono",
+  "devicePickerEmpty": "Pi-hole aún no ha visto ningún dispositivo.",
+  "devicePickerLoadError": "No se pudieron cargar los dispositivos de Pi-hole.",
+  "devicePickerSaved": "Dispositivos guardados",
+  "devicePickerNotSaved": "No se pudieron guardar los dispositivos",
+  "devicesDisabled": "{count, plural, =1{Pi-hole desactivado para 1 dispositivo} other{Pi-hole desactivado para {count} dispositivos}}",
+  "devicesSessionExpired": "La sesión ha caducado. Vuelve a conectarte al servidor e inténtalo de nuevo."
 }

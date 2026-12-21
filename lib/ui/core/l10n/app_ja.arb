@@ -770,5 +770,17 @@
   "accessTimerAutoEnable": "自動的に再有効化",
   "accessTimerAutoEnableHelper": "オフの場合、ウィジェットはPi-holeを無期限に無効化します。有効にするまで無効のままです。",
   "accessTimerPresetDuplicate": "この時間はすでにリストにあります",
-  "blocking": "ブロック"
+  "blocking": "ブロック",
+  "disableTimersDevices": "デバイス",
+  "disableTimersDevicesHelper": "ウィジェットと無効化ボタンでブロックを解除するデバイスを選びます。他のデバイスでは Pi-hole は有効のままです。選ばない場合は全員に対して無効化されます。",
+  "disableTimersDevicesAll": "すべてのデバイス",
+  "disableTimersDevicesNeedServer": "先に Pi-hole v6 サーバーに接続してください。",
+  "devicePickerTitle": "デバイスを選択",
+  "devicePickerThisPhone": "このスマートフォン",
+  "devicePickerEmpty": "Pi-hole はまだデバイスを検出していません。",
+  "devicePickerLoadError": "Pi-hole からデバイスを読み込めませんでした。",
+  "devicePickerSaved": "デバイスを保存しました",
+  "devicePickerNotSaved": "デバイスを保存できませんでした",
+  "devicesDisabled": "{count, plural, other{{count} 台のデバイスで Pi-hole を無効化しました}}",
+  "devicesSessionExpired": "セッションの有効期限が切れました。サーバーに再接続してからもう一度お試しください。"
 }

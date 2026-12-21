@@ -8,14 +8,20 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import androidx.work.ExistingWorkPolicy
 import io.github.tsutsu3.pi_hole_client.widget.WidgetUpdateHelper
+import io.github.tsutsu3.pi_hole_client.widget.bypass.DeviceBypassChannel
+import io.github.tsutsu3.pi_hole_client.widget.bypass.DeviceRestore
 import io.github.tsutsu3.pi_hole_client.widget.data.AccessTimerPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetServer
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
 
 class MainActivity : FlutterFragmentActivity() {
     private var pendingServerId: String? = null
     private lateinit var widgetChannel: MethodChannel
     private val widgetPrefs by lazy { WidgetPrefs.getInstance(this) }
+    private val scope = MainScope()
+    private val deviceBypassChannel by lazy { DeviceBypassChannel(applicationContext, scope) }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -40,6 +46,8 @@ class MainActivity : FlutterFragmentActivity() {
                         serverId,
                         existingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE,
                     )
+                    // A per-device disable that could not be ended without a session.
+                    DeviceRestore.restoreOverdue(this)
                     result.success(null)
                 }
 
@@ -155,7 +163,7 @@ class MainActivity : FlutterFragmentActivity() {
                     result.success(null)
                 }
 
-                else -> result.notImplemented()
+                else -> if (!deviceBypassChannel.handle(call, result)) result.notImplemented()
             }
         }
 
@@ -169,6 +177,11 @@ class MainActivity : FlutterFragmentActivity() {
         super.onCreate(savedInstanceState)
         handleIntent(intent)
         WidgetUpdateHelper.schedulePeriodicSync(this)
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {

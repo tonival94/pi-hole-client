@@ -2323,16 +2323,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accessTimerDisableHours => 'ウィジェットからの無効化時間（時間）';
 
   @override
-  String get accessTimerDisableHelper => 'ウィジェットのボタンをタップすると、この時間だけPi-holeが無効になり、その後自動的に再有効化されます。';
+  String get accessTimerDisableHelper =>
+      'ウィジェットのボタンをタップすると、この時間だけPi-holeが無効になり、その後自動的に再有効化されます。';
 
   @override
   String get accessTimerCooldownHours => '無効化できる間隔（時間）';
 
   @override
-  String get accessTimerCooldownHelper => 'ウィジェットとアプリの両方に適用され、前回の無効化開始時から数えます。再有効化はいつでも可能です。0 = 制限なし。';
+  String get accessTimerCooldownHelper =>
+      'ウィジェットとアプリの両方に適用され、前回の無効化開始時から数えます。再有効化はいつでも可能です。0 = 制限なし。';
 
   @override
-  String accessTimerInvalidRange(Object min, Object max) {
+  String accessTimerInvalidRange(Object max, Object min) {
     return '$minから$maxまでの整数を入力してください';
   }
 
@@ -2351,19 +2353,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get accessTimerUnreachable => 'Pi-holeに接続できません。接続を確認してください。';
-
-  @override
-  String get accessTimerAutoEnable => '自動的に再有効化';
-
-  @override
-  String get accessTimerAutoEnableHelper => 'オフの場合、ウィジェットはPi-holeを無期限に無効化します。有効にするまで無効のままです。';
+  String get accessTimerNotSupported => 'インターネットアクセスタイマーはAndroidでのみ利用できます';
 
   @override
   String get accessTimerPresetsTitle => '無効化メニューの時間（分）';
 
   @override
-  String get accessTimerPresetsHelper => 'アプリからPi-holeを無効化するときに表示される選択肢です。「無期限」は常に選べます。';
+  String get accessTimerPresetsHelper =>
+      'アプリからPi-holeを無効化するときに表示される選択肢です。「無期限」は常に選べます。';
 
   @override
   String accessTimerPresetLabel(Object number) {
@@ -2371,11 +2368,63 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get accessTimerNotSupported => 'インターネットアクセスタイマーはAndroidでのみ利用できます';
+  String get accessTimerUnreachable => 'Pi-holeに接続できません。接続を確認してください。';
+
+  @override
+  String get accessTimerAutoEnable => '自動的に再有効化';
+
+  @override
+  String get accessTimerAutoEnableHelper =>
+      'オフの場合、ウィジェットはPi-holeを無期限に無効化します。有効にするまで無効のままです。';
 
   @override
   String get accessTimerPresetDuplicate => 'この時間はすでにリストにあります';
 
   @override
   String get blocking => 'ブロック';
+
+  @override
+  String get disableTimersDevices => 'デバイス';
+
+  @override
+  String get disableTimersDevicesHelper =>
+      'ウィジェットと無効化ボタンでブロックを解除するデバイスを選びます。他のデバイスでは Pi-hole は有効のままです。選ばない場合は全員に対して無効化されます。';
+
+  @override
+  String get disableTimersDevicesAll => 'すべてのデバイス';
+
+  @override
+  String get disableTimersDevicesNeedServer => '先に Pi-hole v6 サーバーに接続してください。';
+
+  @override
+  String get devicePickerTitle => 'デバイスを選択';
+
+  @override
+  String get devicePickerThisPhone => 'このスマートフォン';
+
+  @override
+  String get devicePickerEmpty => 'Pi-hole はまだデバイスを検出していません。';
+
+  @override
+  String get devicePickerLoadError => 'Pi-hole からデバイスを読み込めませんでした。';
+
+  @override
+  String get devicePickerSaved => 'デバイスを保存しました';
+
+  @override
+  String get devicePickerNotSaved => 'デバイスを保存できませんでした';
+
+  @override
+  String devicesDisabled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 台のデバイスで Pi-hole を無効化しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get devicesSessionExpired =>
+      'セッションの有効期限が切れました。サーバーに再接続してからもう一度お試しください。';
 }

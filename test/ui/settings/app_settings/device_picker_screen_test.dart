@@ -164,7 +164,8 @@ void main() async {
           {'id': '00:11:22:33:44:xx', 'label': 'This phone (ubuntu-server)'},
         ],
       });
-      expect(find.text('Devices saved'), findsOneWidget);
+      // Saved: back to Disable timers.
+      expect(find.byType(DevicePickerScreen), findsNothing);
     });
 
     testWidgets('unticking a saved device removes it', (tester) async {

@@ -1,6 +1,5 @@
 package io.github.tsutsu3.pi_hole_client.widget.bypass
 
-import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
@@ -32,7 +31,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class DeviceRestoreTest {
@@ -94,18 +92,13 @@ class DeviceRestoreTest {
         WorkManager.getInstance(context).getWorkInfosForUniqueWork("device_restore_$serverId").get()
 
     @Test
-    fun scheduleSetsAnAlarmAndABackupJob() {
-        val at = System.currentTimeMillis() + 60_000L
+    fun scheduleQueuesABackupJobAndCancelRemovesIt() {
+        DeviceRestore.schedule(context, serverId, System.currentTimeMillis() + 60_000L)
 
-        DeviceRestore.schedule(context, serverId, at)
-
-        val alarms = shadowOf(context.getSystemService(AlarmManager::class.java))
-        assertEquals(at, alarms.nextScheduledAlarm!!.triggerAtTime)
-        assertEquals(1, restoreWork().size)
+        assertEquals(WorkInfo.State.ENQUEUED, restoreWork().single().state)
 
         DeviceRestore.cancel(context, serverId)
 
-        assertNull(alarms.nextScheduledAlarm)
         assertEquals(WorkInfo.State.CANCELLED, restoreWork().single().state)
     }
 
@@ -113,7 +106,6 @@ class DeviceRestoreTest {
     fun noEndTimeSchedulesNothing() {
         DeviceRestore.schedule(context, serverId, 0L)
 
-        assertNull(shadowOf(context.getSystemService(AlarmManager::class.java)).nextScheduledAlarm)
         assertTrue(restoreWork().isEmpty())
     }
 

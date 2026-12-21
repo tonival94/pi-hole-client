@@ -16,7 +16,11 @@ import io.github.tsutsu3.pi_hole_client.widget.common.piholeUrl
 import io.github.tsutsu3.pi_hole_client.widget.common.ToggleWidgetState
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetStatus
 import io.github.tsutsu3.pi_hole_client.widget.common.parseBlockingStatus
+import io.github.tsutsu3.pi_hole_client.widget.bypass.BypassResult
+import io.github.tsutsu3.pi_hole_client.widget.bypass.DeviceBypass
+import io.github.tsutsu3.pi_hole_client.widget.bypass.DeviceRestore
 import io.github.tsutsu3.pi_hole_client.widget.data.AccessTimerPrefs
+import io.github.tsutsu3.pi_hole_client.widget.data.DeviceBypassPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.showCooldownToast
 import io.github.tsutsu3.pi_hole_client.widget.data.showUnreachableToast
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetPrefs
@@ -118,6 +122,14 @@ class ServerToggleWorker(
 
         try {
             val currentBlocking = JSONObject(statusResp.body).optString("blocking")
+            val bypassPrefs = DeviceBypassPrefs.getInstance(applicationContext)
+            val bypass = DeviceBypass(serverId, server.address, sid, client, bypassPrefs)
+
+            // Some devices are off blocking: the tap puts them back on.
+            if (bypassPrefs.isActive(serverId)) {
+                return enableDevices(serverId, server.alias, server.address, prefs, client, bypass, sid, currentBlocking)
+            }
+
             val nextBlocking = currentBlocking != "enabled"
 
             // Internet access timer: a disable lasts X hours and is allowed at
@@ -134,6 +146,11 @@ class ServerToggleWorker(
                     )
                     return Result.success()
                 }
+            }
+
+            // Devices chosen in Disable timers: take only those off blocking.
+            if (!nextBlocking && bypassPrefs.getDevices(serverId).isNotEmpty()) {
+                return disableDevices(serverId, server.alias, prefs, bypass, sid, accessTimer)
             }
 
             val body = JSONObject()
@@ -189,7 +206,82 @@ class ServerToggleWorker(
         return Result.success()
     }
 
-    private suspend fun broadcast(serverId: String, prefs: WidgetPrefs, state: ToggleWidgetState) {
+    /**
+     * Takes the devices chosen in Disable timers off blocking for X hours
+     * (Pi-hole stays enabled for everyone else).
+     */
+    private suspend fun disableDevices(
+        serverId: String,
+        alias: String,
+        prefs: WidgetPrefs,
+        bypass: DeviceBypass,
+        sid: String?,
+        accessTimer: AccessTimerPrefs,
+    ): Result {
+        when (bypass.disable(accessTimer.disableSeconds)) {
+            BypassResult.AUTH -> return authFailed(serverId, alias, prefs, sid)
+            BypassResult.OK -> {
+                accessTimer.recordDisable()
+                val expiresAtMs = DeviceBypassPrefs.getInstance(applicationContext).getActive(serverId)?.expiresAtMs ?: 0L
+                DeviceRestore.schedule(applicationContext, serverId, expiresAtMs)
+            }
+            BypassResult.UNREACHABLE -> showUnreachableToast(applicationContext)
+            BypassResult.FAILED -> if (WidgetDebugConfig.DEBUG) Log.w(TAG, "Device disable failed")
+        }
+        // Pi-hole is still enabled; the devices being off shows as "disabled".
+        finishDeviceChange(serverId, alias, prefs, WidgetStatus.BLOCKING_ON)
+        return Result.success()
+    }
+
+    /** Puts the devices back on blocking, and enables Pi-hole if it is off too. */
+    private suspend fun enableDevices(
+        serverId: String,
+        alias: String,
+        address: String,
+        prefs: WidgetPrefs,
+        client: PiHoleApiClient,
+        bypass: DeviceBypass,
+        sid: String?,
+        currentBlocking: String,
+    ): Result {
+        var status = parseBlockingStatus(currentBlocking)
+        when (bypass.restore()) {
+            BypassResult.AUTH -> return authFailed(serverId, alias, prefs, sid)
+            BypassResult.OK -> {
+                DeviceRestore.cancel(applicationContext, serverId)
+                if (currentBlocking != "enabled") {
+                    val body = JSONObject().put("blocking", true).put("timer", JSONObject.NULL)
+                    val resp = client.post(piholeUrl(address, "/api/dns/blocking"), sid, body.toString())
+                    if (PiHoleApiClient.isAuthFailure(resp.statusCode)) return authFailed(serverId, alias, prefs, sid)
+                    if (resp.statusCode in 200..299) status = WidgetStatus.BLOCKING_ON
+                }
+            }
+            BypassResult.UNREACHABLE -> showUnreachableToast(applicationContext)
+            BypassResult.FAILED -> if (WidgetDebugConfig.DEBUG) Log.w(TAG, "Device restore failed")
+        }
+        finishDeviceChange(serverId, alias, prefs, status)
+        return Result.success()
+    }
+
+    private suspend fun finishDeviceChange(serverId: String, alias: String, prefs: WidgetPrefs, status: WidgetStatus) {
+        broadcast(serverId, prefs, ToggleWidgetState(serverId, alias, status, true))
+        broadcastStatusToStatsWidgets(serverId, prefs, status)
+        WidgetUpdateHelper.enqueueServerPadd(applicationContext, serverId, 1000L)
+    }
+
+    private suspend fun authFailed(serverId: String, alias: String, prefs: WidgetPrefs, sid: String?): Result {
+        if (!prefs.invalidateSidIfCurrent(serverId, sid)) {
+            // The stored SID changed meanwhile; whoever changed it already queued a refresh.
+            return Result.success()
+        }
+        broadcast(serverId, prefs, ToggleWidgetState(serverId, alias, WidgetStatus.AUTH_REQUIRED, false))
+        return Result.success()
+    }
+
+    private suspend fun broadcast(serverId: String, prefs: WidgetPrefs, toggleState: ToggleWidgetState) {
+        val state = toggleState.copy(
+            status = DeviceBypassPrefs.getInstance(applicationContext).effectiveStatus(serverId, toggleState.status),
+        )
         AccessTimerPrefs.getInstance(applicationContext).rememberStatus(serverId, state.status)
         val manager = AppWidgetManager.getInstance(applicationContext)
         val glanceManager = GlanceAppWidgetManager(applicationContext)
@@ -207,8 +299,9 @@ class ServerToggleWorker(
     private suspend fun broadcastStatusToStatsWidgets(
         serverId: String,
         prefs: WidgetPrefs,
-        status: WidgetStatus,
+        globalStatus: WidgetStatus,
     ) {
+        val status = DeviceBypassPrefs.getInstance(applicationContext).effectiveStatus(serverId, globalStatus)
         val manager = AppWidgetManager.getInstance(applicationContext)
         val glanceManager = GlanceAppWidgetManager(applicationContext)
         val statsIds = prefs.getWidgetIdsForServer(

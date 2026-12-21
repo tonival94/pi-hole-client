@@ -189,6 +189,36 @@ class PiHoleApiClient(
     }
 
     /**
+     * Executes a PUT request to the Pi-hole API.
+     */
+    fun put(url: String, sid: String?, body: String): ApiResponse = send("PUT", url, sid, body)
+
+    /**
+     * Executes a DELETE request to the Pi-hole API.
+     */
+    fun delete(url: String, sid: String?): ApiResponse = send("DELETE", url, sid, null)
+
+    private fun send(method: String, url: String, sid: String?, body: String?): ApiResponse {
+        val connection = openConnection(url)
+        connection.requestMethod = method
+        connection.setRequestProperty("Content-Type", "application/json")
+        if (!sid.isNullOrEmpty()) {
+            connection.setRequestProperty("X-FTL-SID", sid)
+        }
+        if (body != null) {
+            connection.doOutput = true
+            try {
+                connection.outputStream.use { output -> output.write(body.toByteArray()) }
+            } catch (e: java.io.IOException) {
+                // Could not even send the body (no network, refused, TLS...).
+                logConnectionError("Request body not sent", e)
+                return ApiResponse(ApiResponse.STATUS_NETWORK_ERROR, "Network error: ${e.message}")
+            }
+        }
+        return readResponse(connection)
+    }
+
+    /**
      * Opens an HTTP connection and configures TLS based on the server's
      * certificate validation mode.
      */

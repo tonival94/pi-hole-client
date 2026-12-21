@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import io.github.tsutsu3.pi_hole_client.widget.WidgetUpdateHelper
+import io.github.tsutsu3.pi_hole_client.widget.bypass.DeviceRestore
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetPrefs
 
 /**
@@ -26,6 +27,8 @@ class WidgetSyncPeriodicWorker(
             WidgetUpdateHelper.enqueueServerPadd(applicationContext, serverId)
             WidgetUpdateHelper.enqueueServerBlockingStatus(applicationContext, serverId)
         }
+        // Per-device disables whose restore was missed (phone off, no network...).
+        DeviceRestore.restoreOverdue(applicationContext)
         return Result.success()
     }
 }

@@ -16,6 +16,7 @@ import io.github.tsutsu3.pi_hole_client.widget.common.ToggleWidgetState
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetStatus
 import io.github.tsutsu3.pi_hole_client.widget.common.parseBlockingStatus
 import io.github.tsutsu3.pi_hole_client.widget.data.AccessTimerPrefs
+import io.github.tsutsu3.pi_hole_client.widget.data.DeviceBypassPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.updateFromToggle
 import io.github.tsutsu3.pi_hole_client.widget.ui.toggle.ToggleGlanceWidget
@@ -108,7 +109,10 @@ class ServerBlockingStatusWorker(
         return Result.success()
     }
 
-    private suspend fun broadcast(serverId: String, prefs: WidgetPrefs, state: ToggleWidgetState) {
+    private suspend fun broadcast(serverId: String, prefs: WidgetPrefs, toggleState: ToggleWidgetState) {
+        val state = toggleState.copy(
+            status = DeviceBypassPrefs.getInstance(applicationContext).effectiveStatus(serverId, toggleState.status),
+        )
         AccessTimerPrefs.getInstance(applicationContext).rememberStatus(serverId, state.status)
         val glanceManager = GlanceAppWidgetManager(applicationContext)
         for (widgetId in boundToggleIds(serverId, prefs)) {

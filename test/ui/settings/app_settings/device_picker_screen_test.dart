@@ -53,24 +53,9 @@ void main() async {
     test('puts this phone first, then the most recent devices', () {
       final rows = buildRows(
         [
-          _device(
-            hwaddr: 'AA:00:00:00:00:01',
-            ips: ['10.0.0.1'],
-            name: 'tv',
-            lastQuery: 1,
-          ),
-          _device(
-            hwaddr: 'AA:00:00:00:00:02',
-            ips: ['10.0.0.2'],
-            name: 'laptop',
-            lastQuery: 3,
-          ),
-          _device(
-            hwaddr: 'AA:00:00:00:00:03',
-            ips: ['10.0.0.3', 'fe80::3'],
-            name: 'pixel',
-            lastQuery: 2,
-          ),
+          _device(hwaddr: 'AA:00:00:00:00:01', ips: ['10.0.0.1'], name: 'tv', lastQuery: 1),
+          _device(hwaddr: 'AA:00:00:00:00:02', ips: ['10.0.0.2'], name: 'laptop', lastQuery: 3),
+          _device(hwaddr: 'AA:00:00:00:00:03', ips: ['10.0.0.3', 'fe80::3'], name: 'pixel', lastQuery: 2),
         ],
         thisPhoneAddress: 'fe80::3',
         thisPhoneLabel: 'This phone',
@@ -91,18 +76,8 @@ void main() async {
         [
           _device(hwaddr: 'ip-10.6.0.2', ips: ['10.6.0.2'], lastQuery: 2),
           _device(hwaddr: 'ip-10.6.0.2', ips: ['10.6.0.2'], lastQuery: 1),
-          _device(
-            hwaddr: 'BB:00:00:00:00:01',
-            ips: [],
-            vendor: 'Acme',
-            lastQuery: 0,
-          ),
-          _device(
-            hwaddr: 'BB:00:00:00:00:02',
-            ips: [],
-            vendor: '',
-            lastQuery: 0,
-          ),
+          _device(hwaddr: 'BB:00:00:00:00:01', ips: [], vendor: 'Acme', lastQuery: 0),
+          _device(hwaddr: 'BB:00:00:00:00:02', ips: [], vendor: '', lastQuery: 0),
         ],
         thisPhoneAddress: null,
         thisPhoneLabel: 'This phone',
@@ -165,35 +140,33 @@ void main() async {
       return appConfig;
     }
 
-    testWidgets(
-      'lists the devices with this phone first and saves the choice',
-      (tester) async {
-        await pump(tester);
+    testWidgets('lists the devices with this phone first and saves the choice', (
+      tester,
+    ) async {
+      await pump(tester);
 
-        expect(find.text('This phone (ubuntu-server)'), findsOneWidget);
-        final labels = tester
-            .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
-            .map((t) => (t.title! as Text).data)
-            .toList();
-        expect(labels.first, 'This phone (ubuntu-server)');
+      expect(find.text('This phone (ubuntu-server)'), findsOneWidget);
+      final labels = tester
+          .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
+          .map((t) => (t.title! as Text).data)
+          .toList();
+      expect(labels.first, 'This phone (ubuntu-server)');
 
-        await tester.tap(
-          find.byKey(const ValueKey('device-00:11:22:33:44:xx')),
-        );
-        await tester.pump();
-        await tester.tap(find.text('Save'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('device-00:11:22:33:44:xx')));
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
 
-        final set = calls.lastWhere((c) => c.method == 'setBypassDevices');
-        expect(set.arguments, {
-          'serverId': 'http://localhost:8081',
-          'devices': [
-            {'id': '00:11:22:33:44:xx', 'label': 'This phone (ubuntu-server)'},
-          ],
-        });
-        expect(find.text('Devices saved'), findsOneWidget);
-      },
-    );
+      final set = calls.lastWhere((c) => c.method == 'setBypassDevices');
+      expect(set.arguments, {
+        'serverId': 'http://localhost:8081',
+        'devices': [
+          {'id': '00:11:22:33:44:xx', 'label': 'This phone (ubuntu-server)'},
+        ],
+      });
+      // Saved: back to Disable timers.
+      expect(find.byType(DevicePickerScreen), findsNothing);
+    });
 
     testWidgets('unticking a saved device removes it', (tester) async {
       saved = [
@@ -220,10 +193,7 @@ void main() async {
       ];
       await pump(tester, network: FakeNetworkRepository()..shouldFail = true);
 
-      expect(
-        find.text("Couldn't load the devices from Pi-hole."),
-        findsOneWidget,
-      );
+      expect(find.text("Couldn't load the devices from Pi-hole."), findsOneWidget);
       expect(find.text('Old phone'), findsOneWidget);
     });
 

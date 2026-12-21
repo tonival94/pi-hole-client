@@ -43,7 +43,10 @@ object DeviceRestore {
         if (expiresAtMs <= 0L) return
         val delayMs = (expiresAtMs - System.currentTimeMillis()).coerceAtLeast(0L)
         enqueue(context, serverId, delayMs)
+        setAlarm(context, serverId, expiresAtMs)
+    }
 
+    internal fun setAlarm(context: Context, serverId: String, expiresAtMs: Long) {
         val alarms = context.getSystemService(AlarmManager::class.java) ?: return
         val intent = alarmIntent(context, serverId)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) {
@@ -57,6 +60,10 @@ object DeviceRestore {
     /** Cancels a scheduled restore (the devices were put back by hand). */
     fun cancel(context: Context, serverId: String) {
         WorkManager.getInstance(context).cancelUniqueWork(WORK_PREFIX + serverId)
+        cancelAlarm(context, serverId)
+    }
+
+    internal fun cancelAlarm(context: Context, serverId: String) {
         context.getSystemService(AlarmManager::class.java)?.cancel(alarmIntent(context, serverId))
     }
 

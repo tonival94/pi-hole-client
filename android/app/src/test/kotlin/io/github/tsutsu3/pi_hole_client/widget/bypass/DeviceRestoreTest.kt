@@ -93,6 +93,11 @@ class DeviceRestoreTest {
 
     @Test
     fun scheduleQueuesABackupJobAndCancelRemovesIt() {
+        // The exact alarm itself is not available in Robolectric.
+        mockkObject(DeviceRestore)
+        every { DeviceRestore.setAlarm(any(), any(), any()) } returns Unit
+        every { DeviceRestore.cancelAlarm(any(), any()) } returns Unit
+
         DeviceRestore.schedule(context, serverId, System.currentTimeMillis() + 60_000L)
 
         assertEquals(WorkInfo.State.ENQUEUED, restoreWork().single().state)

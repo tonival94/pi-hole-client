@@ -70,10 +70,10 @@ class AccessTimer {
       );
       if (raw == null) return _fallback;
       return AccessTimerState(
-        disableHours: (raw['disableHours'] as num?)?.toInt() ??
-            defaultDisableHours,
-        cooldownHours: (raw['cooldownHours'] as num?)?.toInt() ??
-            defaultCooldownHours,
+        disableHours:
+            (raw['disableHours'] as num?)?.toInt() ?? defaultDisableHours,
+        cooldownHours:
+            (raw['cooldownHours'] as num?)?.toInt() ?? defaultCooldownHours,
         cooldownRemaining: Duration(
           milliseconds: (raw['cooldownRemainingMs'] as num?)?.toInt() ?? 0,
         ),

@@ -76,10 +76,11 @@ class _AccessTimerScreenState extends State<AccessTimerScreen> {
       _devices = devices;
       _state = state;
       _autoEnable = state.disableHours > 0;
-      _disableController.text = (state.disableHours > 0
-              ? state.disableHours
-              : AccessTimer.defaultDisableHours)
-          .toString();
+      _disableController.text =
+          (state.disableHours > 0
+                  ? state.disableHours
+                  : AccessTimer.defaultDisableHours)
+              .toString();
       _cooldownController.text = state.cooldownHours.toString();
       for (var i = 0; i < _presetControllers.length; i++) {
         _presetControllers[i].text = state.disablePresetsMinutes[i].toString();
@@ -136,9 +137,10 @@ class _AccessTimerScreenState extends State<AccessTimerScreen> {
     if (disableHours == null || cooldownHours == null || !_presetsValid) {
       return;
     }
-    final presets =
-        List.generate(_presetControllers.length, (i) => _presetMinutes(i)!)
-          ..sort();
+    final presets = List.generate(
+      _presetControllers.length,
+      (i) => _presetMinutes(i)!,
+    )..sort();
 
     FocusScope.of(context).unfocus();
     final before = _formValues();
@@ -205,9 +207,7 @@ class _AccessTimerScreenState extends State<AccessTimerScreen> {
           labelText: label,
           helperText: helper,
           helperMaxLines: 4,
-          errorText: valid
-              ? errorText
-              : loc.accessTimerInvalidRange(min, max),
+          errorText: valid ? errorText : loc.accessTimerInvalidRange(min, max),
           errorMaxLines: 2,
           border: const OutlineInputBorder(
             borderRadius: BorderRadius.all(Radius.circular(10)),
@@ -338,7 +338,8 @@ class _AccessTimerScreenState extends State<AccessTimerScreen> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: FilledButton(
-              onPressed: disableValid && cooldownValid && _presetsValid && !_saving
+              onPressed:
+                  disableValid && cooldownValid && _presetsValid && !_saving
                   ? _save
                   : null,
               child: Text(loc.save),

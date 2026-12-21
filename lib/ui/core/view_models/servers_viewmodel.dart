@@ -88,10 +88,9 @@ class ServersViewModel with ChangeNotifier {
 
   /// Whether the selected server is enabled (Pi-hole blocking active).
   /// False while the chosen devices are off blocking.
-  bool? get selectedServerEnabled =>
-      _selectedServerEnabled == null
-          ? null
-          : _selectedServerEnabled! && !_deviceBypassActive;
+  bool? get selectedServerEnabled => _selectedServerEnabled == null
+      ? null
+      : _selectedServerEnabled! && !_deviceBypassActive;
 
   /// Whether the chosen devices are off blocking (Pi-hole itself is on).
   bool get deviceBypassActive => _deviceBypassActive;

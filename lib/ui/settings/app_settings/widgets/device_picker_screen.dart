@@ -71,7 +71,11 @@ class _DevicePickerScreenState extends State<DevicePickerScreen> {
     for (final device in saved) {
       if (rows.every((r) => r.device != device)) {
         rows.add(
-          DevicePickerRow(device: device, details: device.id, isThisPhone: false),
+          DevicePickerRow(
+            device: device,
+            details: device.id,
+            isThisPhone: false,
+          ),
         );
       }
     }
@@ -192,7 +196,8 @@ List<DevicePickerRow> buildRows(
     final ips = [for (final ip in device.ips) ip.ip];
     final id = DeviceBypass.clientIdFor(device.hwaddr, ips);
     if (id.isEmpty || !seen.add(id)) continue;
-    final isThisPhone = thisPhoneAddress != null && ips.contains(thisPhoneAddress);
+    final isThisPhone =
+        thisPhoneAddress != null && ips.contains(thisPhoneAddress);
     final name = device.ips
         .map((ip) => ip.name)
         .firstWhere((n) => n != null && n.isNotEmpty, orElse: () => null);

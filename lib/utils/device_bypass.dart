@@ -46,10 +46,9 @@ class DeviceBypass {
   static Future<List<BypassDevice>> getDevices(String serverAddress) async {
     if (!isSupported) return const [];
     try {
-      final raw = await _channel.invokeListMethod<Object?>(
-        'getBypassDevices',
-        {'serverId': serverAddress},
-      );
+      final raw = await _channel.invokeListMethod<Object?>('getBypassDevices', {
+        'serverId': serverAddress,
+      });
       return [
         for (final item in raw ?? const <Object?>[])
           if (item is Map && item['id'] is String)
@@ -102,8 +101,7 @@ class DeviceBypass {
   static Future<DeviceBypassResult> disable(
     String serverAddress,
     int seconds,
-  ) =>
-      _run('disableDevices', {'serverId': serverAddress, 'seconds': seconds});
+  ) => _run('disableDevices', {'serverId': serverAddress, 'seconds': seconds});
 
   /// Puts the devices back on blocking.
   static Future<DeviceBypassResult> restore(String serverAddress) =>

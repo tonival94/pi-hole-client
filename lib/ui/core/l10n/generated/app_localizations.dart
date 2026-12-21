@@ -4638,7 +4638,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Enter a whole number between {min} and {max}'**
-  String accessTimerInvalidRange(Object min, Object max);
+  String accessTimerInvalidRange(Object max, Object min);
 
   /// No description provided for @accessTimerSaved.
   ///
@@ -4664,23 +4664,35 @@ abstract class AppLocalizations {
   /// **'Pi-hole can be disabled again in {remaining}'**
   String accessTimerCooldownActive(Object remaining);
 
+  /// No description provided for @accessTimerNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The Internet access timer is available only on Android'**
+  String get accessTimerNotSupported;
+
+  /// No description provided for @accessTimerPresetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable menu durations (minutes)'**
+  String get accessTimerPresetsTitle;
+
+  /// No description provided for @accessTimerPresetsHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Choices shown when you disable Pi-hole from the app. \"Indefinitely\" is always available.'**
+  String get accessTimerPresetsHelper;
+
+  /// No description provided for @accessTimerPresetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Option {number}'**
+  String accessTimerPresetLabel(Object number);
+
   /// No description provided for @accessTimerUnreachable.
   ///
   /// In en, this message translates to:
   /// **'Pi-hole is unreachable. Check your connection.'**
   String get accessTimerUnreachable;
-
-  /// No description provided for @accessTimerPresetDuplicate.
-  ///
-  /// In en, this message translates to:
-  /// **'This time is already in the list'**
-  String get accessTimerPresetDuplicate;
-
-  /// No description provided for @blocking.
-  ///
-  /// In en, this message translates to:
-  /// **'Blocking'**
-  String get blocking;
 
   /// No description provided for @accessTimerAutoEnable.
   ///
@@ -4694,29 +4706,89 @@ abstract class AppLocalizations {
   /// **'When off, the widget disables Pi-hole indefinitely: it stays disabled until you enable it.'**
   String get accessTimerAutoEnableHelper;
 
-  /// No description provided for @accessTimerPresetsTitle.
+  /// No description provided for @accessTimerPresetDuplicate.
   ///
   /// In en, this message translates to:
-  /// **'Disable menu durations (minutes)'**
-  String get accessTimerPresetsTitle;
+  /// **'This time is already in the list'**
+  String get accessTimerPresetDuplicate;
 
-  /// No description provided for @accessTimerPresetsHelper.
+  /// No description provided for @blocking.
   ///
   /// In en, this message translates to:
-  /// **'Choices shown when you disable Pi-hole from the app. "Indefinitely" is always available.'**
-  String get accessTimerPresetsHelper;
+  /// **'Blocking'**
+  String get blocking;
 
-  /// No description provided for @accessTimerPresetLabel.
+  /// No description provided for @disableTimersDevices.
   ///
   /// In en, this message translates to:
-  /// **'Option {number}'**
-  String accessTimerPresetLabel(Object number);
+  /// **'Devices'**
+  String get disableTimersDevices;
 
-  /// No description provided for @accessTimerNotSupported.
+  /// No description provided for @disableTimersDevicesHelper.
   ///
   /// In en, this message translates to:
-  /// **'The Internet access timer is available only on Android'**
-  String get accessTimerNotSupported;
+  /// **'Choose which devices the widget and the disable button take off blocking. Pi-hole stays on for the others. With none chosen, Pi-hole is disabled for everyone.'**
+  String get disableTimersDevicesHelper;
+
+  /// No description provided for @disableTimersDevicesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All devices'**
+  String get disableTimersDevicesAll;
+
+  /// No description provided for @disableTimersDevicesNeedServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to a Pi-hole v6 server first.'**
+  String get disableTimersDevicesNeedServer;
+
+  /// No description provided for @devicePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose devices'**
+  String get devicePickerTitle;
+
+  /// No description provided for @devicePickerThisPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get devicePickerThisPhone;
+
+  /// No description provided for @devicePickerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Pi-hole hasn\'t seen any device yet.'**
+  String get devicePickerEmpty;
+
+  /// No description provided for @devicePickerLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the devices from Pi-hole.'**
+  String get devicePickerLoadError;
+
+  /// No description provided for @devicePickerSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices saved'**
+  String get devicePickerSaved;
+
+  /// No description provided for @devicePickerNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices could not be saved'**
+  String get devicePickerNotSaved;
+
+  /// No description provided for @devicesDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Pi-hole disabled for 1 device} other{Pi-hole disabled for {count} devices}}'**
+  String devicesDisabled(num count);
+
+  /// No description provided for @devicesSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The session has expired. Reconnect to the server and try again.'**
+  String get devicesSessionExpired;
 }
 
 class _AppLocalizationsDelegate

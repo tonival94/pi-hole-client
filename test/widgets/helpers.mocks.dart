@@ -572,6 +572,14 @@ class MockServersViewModel extends _i1.Mock implements _i14.ServersViewModel {
           as List<_i15.Server>);
 
   @override
+  bool get deviceBypassActive =>
+      (super.noSuchMethod(
+            Invocation.getter(#deviceBypassActive),
+            returnValue: false,
+          )
+          as bool);
+
+  @override
   bool get unverifiedBannerDismissed =>
       (super.noSuchMethod(
             Invocation.getter(#unverifiedBannerDismissed),
@@ -692,6 +700,21 @@ class MockServersViewModel extends _i1.Mock implements _i14.ServersViewModel {
   @override
   void updateselectedServerStatus(bool? enabled) => super.noSuchMethod(
     Invocation.method(#updateselectedServerStatus, [enabled]),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  _i11.Future<void> refreshDeviceBypass() =>
+      (super.noSuchMethod(
+            Invocation.method(#refreshDeviceBypass, []),
+            returnValue: _i11.Future<void>.value(),
+            returnValueForMissingStub: _i11.Future<void>.value(),
+          )
+          as _i11.Future<void>);
+
+  @override
+  void setDeviceBypassActive(bool? active) => super.noSuchMethod(
+    Invocation.method(#setDeviceBypassActive, [active]),
     returnValueForMissingStub: null,
   );
 

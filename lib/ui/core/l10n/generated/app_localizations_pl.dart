@@ -2402,22 +2402,25 @@ class AppLocalizationsPl extends AppLocalizations {
   String get internetAccessTimer => 'Liczniki wyłączania';
 
   @override
-  String get internetAccessTimerDescription => 'Licznik widżetu, limit wyłączeń i czasy w menu wyłączania';
+  String get internetAccessTimerDescription =>
+      'Licznik widżetu, limit wyłączeń i czasy w menu wyłączania';
 
   @override
   String get accessTimerDisableHours => 'Czas wyłączenia z widżetu (godziny)';
 
   @override
-  String get accessTimerDisableHelper => 'Dotknięcie przycisku widżetu wyłącza Pi-hole na tyle godzin, po czym zostaje on automatycznie włączony.';
+  String get accessTimerDisableHelper =>
+      'Dotknięcie przycisku widżetu wyłącza Pi-hole na tyle godzin, po czym zostaje on automatycznie włączony.';
 
   @override
   String get accessTimerCooldownHours => 'Można wyłączyć raz na (godziny)';
 
   @override
-  String get accessTimerCooldownHelper => 'Dotyczy widżetu i aplikacji, liczone od początku poprzedniego wyłączenia. Ponowne włączenie jest zawsze możliwe. 0 = bez limitu.';
+  String get accessTimerCooldownHelper =>
+      'Dotyczy widżetu i aplikacji, liczone od początku poprzedniego wyłączenia. Ponowne włączenie jest zawsze możliwe. 0 = bez limitu.';
 
   @override
-  String accessTimerInvalidRange(Object min, Object max) {
+  String accessTimerInvalidRange(Object max, Object min) {
     return 'Wpisz liczbę całkowitą od $min do $max';
   }
 
@@ -2425,7 +2428,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get accessTimerSaved => 'Zapisano licznik dostępu do Internetu';
 
   @override
-  String get accessTimerSaveError => 'Nie udało się zapisać licznika dostępu do Internetu';
+  String get accessTimerSaveError =>
+      'Nie udało się zapisać licznika dostępu do Internetu';
 
   @override
   String get accessTimerStatusAvailable => 'Pi-hole można teraz wyłączyć';
@@ -2436,19 +2440,15 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get accessTimerUnreachable => 'Pi-hole jest niedostępny. Sprawdź połączenie.';
-
-  @override
-  String get accessTimerAutoEnable => 'Włącz ponownie automatycznie';
-
-  @override
-  String get accessTimerAutoEnableHelper => 'Gdy opcja jest wyłączona, widżet wyłącza Pi-hole bezterminowo: pozostaje wyłączony, dopóki go nie włączysz.';
+  String get accessTimerNotSupported =>
+      'Licznik dostępu do Internetu jest dostępny tylko na Androidzie';
 
   @override
   String get accessTimerPresetsTitle => 'Czasy w menu wyłączania (minuty)';
 
   @override
-  String get accessTimerPresetsHelper => 'Opcje wyświetlane przy wyłączaniu Pi-hole w aplikacji. „Bezterminowo” jest zawsze dostępne.';
+  String get accessTimerPresetsHelper =>
+      'Opcje wyświetlane przy wyłączaniu Pi-hole w aplikacji. „Bezterminowo” jest zawsze dostępne.';
 
   @override
   String accessTimerPresetLabel(Object number) {
@@ -2456,11 +2456,70 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get accessTimerNotSupported => 'Licznik dostępu do Internetu jest dostępny tylko na Androidzie';
+  String get accessTimerUnreachable =>
+      'Pi-hole jest niedostępny. Sprawdź połączenie.';
+
+  @override
+  String get accessTimerAutoEnable => 'Włącz ponownie automatycznie';
+
+  @override
+  String get accessTimerAutoEnableHelper =>
+      'Gdy opcja jest wyłączona, widżet wyłącza Pi-hole bezterminowo: pozostaje wyłączony, dopóki go nie włączysz.';
 
   @override
   String get accessTimerPresetDuplicate => 'Ten czas jest już na liście';
 
   @override
   String get blocking => 'Blokowanie';
+
+  @override
+  String get disableTimersDevices => 'Urządzenia';
+
+  @override
+  String get disableTimersDevicesHelper =>
+      'Wybierz, dla których urządzeń widżet i przycisk wyłączania zdejmują blokowanie. Dla pozostałych Pi-hole działa dalej. Bez wyboru Pi-hole jest wyłączany dla wszystkich.';
+
+  @override
+  String get disableTimersDevicesAll => 'Wszystkie urządzenia';
+
+  @override
+  String get disableTimersDevicesNeedServer =>
+      'Najpierw połącz się z serwerem Pi-hole v6.';
+
+  @override
+  String get devicePickerTitle => 'Wybierz urządzenia';
+
+  @override
+  String get devicePickerThisPhone => 'Ten telefon';
+
+  @override
+  String get devicePickerEmpty =>
+      'Pi-hole nie widział jeszcze żadnego urządzenia.';
+
+  @override
+  String get devicePickerLoadError =>
+      'Nie udało się wczytać urządzeń z Pi-hole.';
+
+  @override
+  String get devicePickerSaved => 'Urządzenia zapisane';
+
+  @override
+  String get devicePickerNotSaved => 'Nie udało się zapisać urządzeń';
+
+  @override
+  String devicesDisabled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pi-hole wyłączony dla $count urządzenia',
+      many: 'Pi-hole wyłączony dla $count urządzeń',
+      few: 'Pi-hole wyłączony dla $count urządzeń',
+      one: 'Pi-hole wyłączony dla 1 urządzenia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get devicesSessionExpired =>
+      'Sesja wygasła. Połącz się ponownie z serwerem i spróbuj jeszcze raz.';
 }

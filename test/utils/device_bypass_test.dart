@@ -65,10 +65,7 @@ void main() {
   test('setDevices reports a failure', () async {
     answer = (_) => throw PlatformException(code: 'x');
 
-    expect(
-      await DeviceBypass.setDevices('http://pi', const []),
-      isFalse,
-    );
+    expect(await DeviceBypass.setDevices('http://pi', const []), isFalse);
   });
 
   test('isActive reads the running state', () async {
@@ -84,7 +81,10 @@ void main() {
 
   test('disable and restore map the answer to a result', () async {
     answer = (_) => 'ok';
-    expect(await DeviceBypass.disable('http://pi', 3600), DeviceBypassResult.ok);
+    expect(
+      await DeviceBypass.disable('http://pi', 3600),
+      DeviceBypassResult.ok,
+    );
     expect(calls.last.method, 'disableDevices');
     expect(calls.last.arguments, {'serverId': 'http://pi', 'seconds': 3600});
 
@@ -111,14 +111,23 @@ void main() {
     expect(await DeviceBypass.getDevices('http://pi'), isEmpty);
     expect(await DeviceBypass.setDevices('http://pi', const []), isFalse);
     expect(await DeviceBypass.isActive('http://pi'), isFalse);
-    expect(await DeviceBypass.disable('http://pi', 60), DeviceBypassResult.failed);
+    expect(
+      await DeviceBypass.disable('http://pi', 60),
+      DeviceBypassResult.failed,
+    );
     expect(calls, isEmpty);
   });
 
   test('clientIdFor prefers the MAC address', () {
-    expect(DeviceBypass.clientIdFor('AA:BB:CC:00:11:22', ['10.0.0.2']), 'aa:bb:cc:00:11:22');
+    expect(
+      DeviceBypass.clientIdFor('AA:BB:CC:00:11:22', ['10.0.0.2']),
+      'aa:bb:cc:00:11:22',
+    );
     expect(DeviceBypass.clientIdFor('ip-10.6.0.2', ['10.6.0.2']), '10.6.0.2');
-    expect(DeviceBypass.clientIdFor('00:00:00:00:00:00', ['10.0.0.3']), '10.0.0.3');
+    expect(
+      DeviceBypass.clientIdFor('00:00:00:00:00:00', ['10.0.0.3']),
+      '10.0.0.3',
+    );
     expect(DeviceBypass.clientIdFor('', const []), '');
   });
 

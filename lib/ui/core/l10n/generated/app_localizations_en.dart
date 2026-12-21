@@ -2380,22 +2380,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get internetAccessTimer => 'Disable timers';
 
   @override
-  String get internetAccessTimerDescription => 'Widget timer, disable limit and disable menu durations';
+  String get internetAccessTimerDescription =>
+      'Widget timer, disable limit and disable menu durations';
 
   @override
   String get accessTimerDisableHours => 'Widget disable duration (hours)';
 
   @override
-  String get accessTimerDisableHelper => 'Tapping the widget button disables Pi-hole for this many hours, then it is re-enabled automatically.';
+  String get accessTimerDisableHelper =>
+      'Tapping the widget button disables Pi-hole for this many hours, then it is re-enabled automatically.';
 
   @override
   String get accessTimerCooldownHours => 'Can be disabled once every (hours)';
 
   @override
-  String get accessTimerCooldownHelper => 'Applies to both the widget and the app, counted from the start of the previous disable. Re-enabling is always allowed. 0 = no limit.';
+  String get accessTimerCooldownHelper =>
+      'Applies to both the widget and the app, counted from the start of the previous disable. Re-enabling is always allowed. 0 = no limit.';
 
   @override
-  String accessTimerInvalidRange(Object min, Object max) {
+  String accessTimerInvalidRange(Object max, Object min) {
     return 'Enter a whole number between $min and $max';
   }
 
@@ -2414,19 +2417,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get accessTimerUnreachable => 'Pi-hole is unreachable. Check your connection.';
-
-  @override
-  String get accessTimerAutoEnable => 'Re-enable automatically';
-
-  @override
-  String get accessTimerAutoEnableHelper => 'When off, the widget disables Pi-hole indefinitely: it stays disabled until you enable it.';
+  String get accessTimerNotSupported =>
+      'The Internet access timer is available only on Android';
 
   @override
   String get accessTimerPresetsTitle => 'Disable menu durations (minutes)';
 
   @override
-  String get accessTimerPresetsHelper => 'Choices shown when you disable Pi-hole from the app. "Indefinitely" is always available.';
+  String get accessTimerPresetsHelper =>
+      'Choices shown when you disable Pi-hole from the app. \"Indefinitely\" is always available.';
 
   @override
   String accessTimerPresetLabel(Object number) {
@@ -2434,11 +2433,67 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get accessTimerNotSupported => 'The Internet access timer is available only on Android';
+  String get accessTimerUnreachable =>
+      'Pi-hole is unreachable. Check your connection.';
+
+  @override
+  String get accessTimerAutoEnable => 'Re-enable automatically';
+
+  @override
+  String get accessTimerAutoEnableHelper =>
+      'When off, the widget disables Pi-hole indefinitely: it stays disabled until you enable it.';
 
   @override
   String get accessTimerPresetDuplicate => 'This time is already in the list';
 
   @override
   String get blocking => 'Blocking';
+
+  @override
+  String get disableTimersDevices => 'Devices';
+
+  @override
+  String get disableTimersDevicesHelper =>
+      'Choose which devices the widget and the disable button take off blocking. Pi-hole stays on for the others. With none chosen, Pi-hole is disabled for everyone.';
+
+  @override
+  String get disableTimersDevicesAll => 'All devices';
+
+  @override
+  String get disableTimersDevicesNeedServer =>
+      'Connect to a Pi-hole v6 server first.';
+
+  @override
+  String get devicePickerTitle => 'Choose devices';
+
+  @override
+  String get devicePickerThisPhone => 'This phone';
+
+  @override
+  String get devicePickerEmpty => 'Pi-hole hasn\'t seen any device yet.';
+
+  @override
+  String get devicePickerLoadError =>
+      'Couldn\'t load the devices from Pi-hole.';
+
+  @override
+  String get devicePickerSaved => 'Devices saved';
+
+  @override
+  String get devicePickerNotSaved => 'Devices could not be saved';
+
+  @override
+  String devicesDisabled(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pi-hole disabled for $count devices',
+      one: 'Pi-hole disabled for 1 device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get devicesSessionExpired =>
+      'The session has expired. Reconnect to the server and try again.';
 }

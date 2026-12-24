@@ -13,9 +13,17 @@ object WidgetNetwork {
      */
     fun isPhoneOnline(context: Context): Boolean {
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: return true
-        val network = manager.activeNetwork ?: return false
-        val capabilities = manager.getNetworkCapabilities(network) ?: return false
-        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        // A VPN (e.g. always-on WireGuard) stays "connected" even when the phone
+        // has no Wi-Fi or mobile data under it, so look at the real networks.
+        // allNetworks is deprecated, but it is the simple way to list them
+        // without registering a callback.
+        @Suppress("DEPRECATION")
+        val networks = manager.allNetworks
+        return networks.any { network ->
+            val capabilities = manager.getNetworkCapabilities(network) ?: return@any false
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                !capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+        }
     }
 
     /**

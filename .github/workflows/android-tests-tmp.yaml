@@ -1,0 +1,24 @@
+name: Android widget tests (temporary)
+on:
+  push:
+    branches: ['cg/**']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+          flutter-version: 3.47.9
+      - run: cp .env.sample .env
+      - run: flutter pub get
+      - run: dart run tools/generate_git_commit.dart
+      - name: Widget unit tests (Android)
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --console=plain

@@ -1,7 +1,6 @@
 package io.github.tsutsu3.pi_hole_client.widget.worker
 
 import android.content.Context
-import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.workDataOf
@@ -18,8 +17,11 @@ import io.github.tsutsu3.pi_hole_client.widget.data.BypassEntry
 import io.github.tsutsu3.pi_hole_client.widget.data.DeviceBypassPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetServer
+import io.github.tsutsu3.pi_hole_client.widget.data.showNoNetworkToast
+import io.github.tsutsu3.pi_hole_client.widget.data.showUnreachableToast
 import io.mockk.every
 import io.mockk.mockkObject
+import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.runBlocking
@@ -36,8 +38,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.shadows.ShadowToast
 
 /** Widget tap with devices chosen in Disable timers. */
 @RunWith(RobolectricTestRunner::class)
@@ -216,31 +216,34 @@ class ServerToggleWorkerDeviceTest {
 
     @Test
     fun tapWithThePhoneOfflineSaysThereIsNoNetwork() {
+        mockToasts()
         mockkObject(WidgetNetwork)
         every { WidgetNetwork.isPhoneOnline(any()) } returns false
         server.shutdown()
 
         runWorker()
-        shadowOf(Looper.getMainLooper()).idle()
 
-        assertEquals(
-            context.getString(io.github.tsutsu3.pi_hole_client.R.string.widget_no_network_toast),
-            ShadowToast.getTextOfLatestToast(),
-        )
+        verify { showNoNetworkToast(any()) }
+        verify(exactly = 0) { showUnreachableToast(any()) }
     }
 
     @Test
     fun tapWithPiholeDownSaysItIsUnreachable() {
+        mockToasts()
         mockkObject(WidgetNetwork)
         every { WidgetNetwork.isPhoneOnline(any()) } returns true
         server.shutdown()
 
         runWorker()
-        shadowOf(Looper.getMainLooper()).idle()
 
-        assertEquals(
-            context.getString(io.github.tsutsu3.pi_hole_client.R.string.access_timer_unreachable_toast),
-            ShadowToast.getTextOfLatestToast(),
-        )
+        verify { showUnreachableToast(any()) }
+        verify(exactly = 0) { showNoNetworkToast(any()) }
+    }
+
+    // Robolectric can't load the toast strings: only check which one is shown.
+    private fun mockToasts() {
+        mockkStatic("io.github.tsutsu3.pi_hole_client.widget.data.AccessTimerPrefsKt")
+        every { showNoNetworkToast(any()) } returns Unit
+        every { showUnreachableToast(any()) } returns Unit
     }
 }

@@ -18,18 +18,26 @@ class WidgetNetworkTest {
         every { getSystemService(ConnectivityManager::class.java) } returns manager
     }
 
-    private fun manager(network: Network?, internet: Boolean?): ConnectivityManager = mockk {
-        every { activeNetwork } returns network
-        every { getNetworkCapabilities(any()) } returns internet?.let { has ->
-            mockk<NetworkCapabilities> {
-                every { hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) } returns has
+    private fun caps(internet: Boolean, vpn: Boolean = false): NetworkCapabilities = mockk {
+        every { hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) } returns internet
+        every { hasTransport(NetworkCapabilities.TRANSPORT_VPN) } returns vpn
+    }
+
+    /** A phone with these networks (null capabilities = network gone meanwhile). */
+    @Suppress("DEPRECATION")
+    private fun manager(vararg networks: NetworkCapabilities?): ConnectivityManager {
+        val list = networks.map { mockk<Network>() to it }
+        return mockk {
+            every { allNetworks } returns list.map { it.first }.toTypedArray()
+            list.forEach { (network, capabilities) ->
+                every { getNetworkCapabilities(network) } returns capabilities
             }
         }
     }
 
     @Test
-    fun noActiveNetworkMeansNoNetwork() {
-        val ctx = context(manager(network = null, internet = null))
+    fun noNetworkMeansNoNetwork() {
+        val ctx = context(manager())
 
         assertFalse(WidgetNetwork.isPhoneOnline(ctx))
         assertEquals(WidgetStatus.NO_NETWORK, WidgetNetwork.noAnswerStatus(ctx))
@@ -37,13 +45,30 @@ class WidgetNetworkTest {
 
     @Test
     fun networkWithoutInternetMeansNoNetwork() {
-        assertFalse(WidgetNetwork.isPhoneOnline(context(manager(mockk(), internet = false))))
-        assertFalse(WidgetNetwork.isPhoneOnline(context(manager(mockk(), internet = null))))
+        assertFalse(WidgetNetwork.isPhoneOnline(context(manager(caps(internet = false)))))
+        assertFalse(WidgetNetwork.isPhoneOnline(context(manager(null))))
+    }
+
+    @Test
+    fun aVpnAloneMeansNoNetwork() {
+        // Always-on VPN with no Wi-Fi or mobile data under it.
+        val ctx = context(manager(caps(internet = true, vpn = true)))
+
+        assertFalse(WidgetNetwork.isPhoneOnline(ctx))
+        assertEquals(WidgetStatus.NO_NETWORK, WidgetNetwork.noAnswerStatus(ctx))
+    }
+
+    @Test
+    fun aVpnOverWifiIsOnline() {
+        val ctx = context(manager(caps(internet = true, vpn = true), caps(internet = true)))
+
+        assertTrue(WidgetNetwork.isPhoneOnline(ctx))
+        assertEquals(WidgetStatus.UNREACHABLE, WidgetNetwork.noAnswerStatus(ctx))
     }
 
     @Test
     fun onlinePhoneMeansPiholeIsNotAnswering() {
-        val ctx = context(manager(mockk(), internet = true))
+        val ctx = context(manager(caps(internet = true)))
 
         assertTrue(WidgetNetwork.isPhoneOnline(ctx))
         assertEquals(WidgetStatus.UNREACHABLE, WidgetNetwork.noAnswerStatus(ctx))

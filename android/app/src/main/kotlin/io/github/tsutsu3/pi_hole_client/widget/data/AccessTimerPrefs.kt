@@ -152,6 +152,15 @@ fun showCooldownToast(context: Context, remainingMs: Long) {
 }
 
 /** Shows "Pi-hole is unreachable. Check your connection." */
+/** Short message for a tap while the phone has no network at all. */
+fun showNoNetworkToast(context: Context) {
+    val appContext = context.applicationContext
+    val message = appContext.getString(R.string.widget_no_network_toast)
+    Handler(Looper.getMainLooper()).post {
+        Toast.makeText(appContext, message, Toast.LENGTH_LONG).show()
+    }
+}
+
 fun showUnreachableToast(context: Context) {
     val appContext = context.applicationContext
     val message = appContext.getString(R.string.access_timer_unreachable_toast)

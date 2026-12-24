@@ -2,4 +2,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="access_timer_cooldown_toast">Pi-hole se podrá desactivar de nuevo en %1$s</string>
     <string name="access_timer_unreachable_toast">Pi-hole no está disponible. Comprueba tu conexión.</string>
+    <string name="widget_no_network_toast">Sin conexión de red. Comprueba el Wi-Fi o los datos móviles.</string>
 </resources>

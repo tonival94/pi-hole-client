@@ -16,6 +16,12 @@ enum class WidgetStatus {
     BLOCKING_FAILURE,
     AUTH_REQUIRED,
     ERROR,
+
+    /** The phone has no network connection, so Pi-hole can't be reached. */
+    NO_NETWORK,
+
+    /** The phone is online but Pi-hole does not answer (down, wrong address, VPN off...). */
+    UNREACHABLE,
 }
 
 /**

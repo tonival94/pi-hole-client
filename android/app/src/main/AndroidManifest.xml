@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.VIBRATE"/>
     <!-- Android 13+: without it, toasts from the widget (background) are suppressed -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Widgets tell "no network on the phone" apart from "Pi-hole not answering". -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- Per-device disable: the phone puts the devices back on blocking at the
          end time, so it needs an exact alarm (also with the screen off). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>

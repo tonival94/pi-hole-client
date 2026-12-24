@@ -6,6 +6,7 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.workDataOf
 import io.github.tsutsu3.pi_hole_client.widget.WidgetConstants
 import io.github.tsutsu3.pi_hole_client.widget.WidgetUpdateHelper
+import io.github.tsutsu3.pi_hole_client.widget.common.WidgetNetwork
 import io.github.tsutsu3.pi_hole_client.widget.bypass.DeviceBypass
 import io.github.tsutsu3.pi_hole_client.widget.bypass.DeviceRestore
 import io.github.tsutsu3.pi_hole_client.widget.bypass.FakePihole
@@ -16,8 +17,11 @@ import io.github.tsutsu3.pi_hole_client.widget.data.BypassEntry
 import io.github.tsutsu3.pi_hole_client.widget.data.DeviceBypassPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetServer
+import io.github.tsutsu3.pi_hole_client.widget.data.showNoNetworkToast
+import io.github.tsutsu3.pi_hole_client.widget.data.showUnreachableToast
 import io.mockk.every
 import io.mockk.mockkObject
+import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.runBlocking
@@ -208,5 +212,38 @@ class ServerToggleWorkerDeviceTest {
         assertFalse(bypassPrefs.isActive(serverId))
         assertEquals(0L, AccessTimerPrefs.getInstance(context).lastDisableAtMs)
         assertEquals(true, AccessTimerPrefs.getInstance(context).lastKnownBlockingEnabled(serverId))
+    }
+
+    @Test
+    fun tapWithThePhoneOfflineSaysThereIsNoNetwork() {
+        mockToasts()
+        mockkObject(WidgetNetwork)
+        every { WidgetNetwork.isPhoneOnline(any()) } returns false
+        server.shutdown()
+
+        runWorker()
+
+        verify { showNoNetworkToast(any()) }
+        verify(exactly = 0) { showUnreachableToast(any()) }
+    }
+
+    @Test
+    fun tapWithPiholeDownSaysItIsUnreachable() {
+        mockToasts()
+        mockkObject(WidgetNetwork)
+        every { WidgetNetwork.isPhoneOnline(any()) } returns true
+        server.shutdown()
+
+        runWorker()
+
+        verify { showUnreachableToast(any()) }
+        verify(exactly = 0) { showNoNetworkToast(any()) }
+    }
+
+    // Robolectric can't load the toast strings: only check which one is shown.
+    private fun mockToasts() {
+        mockkStatic("io.github.tsutsu3.pi_hole_client.widget.data.AccessTimerPrefsKt")
+        every { showNoNetworkToast(any()) } returns Unit
+        every { showUnreachableToast(any()) } returns Unit
     }
 }

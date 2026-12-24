@@ -1,11 +1,13 @@
 package io.github.tsutsu3.pi_hole_client.widget.worker
 
 import android.content.Context
+import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.workDataOf
 import io.github.tsutsu3.pi_hole_client.widget.WidgetConstants
 import io.github.tsutsu3.pi_hole_client.widget.WidgetUpdateHelper
+import io.github.tsutsu3.pi_hole_client.widget.common.WidgetNetwork
 import io.github.tsutsu3.pi_hole_client.widget.bypass.DeviceBypass
 import io.github.tsutsu3.pi_hole_client.widget.bypass.DeviceRestore
 import io.github.tsutsu3.pi_hole_client.widget.bypass.FakePihole
@@ -34,6 +36,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowToast
 
 /** Widget tap with devices chosen in Disable timers. */
 @RunWith(RobolectricTestRunner::class)
@@ -208,5 +212,35 @@ class ServerToggleWorkerDeviceTest {
         assertFalse(bypassPrefs.isActive(serverId))
         assertEquals(0L, AccessTimerPrefs.getInstance(context).lastDisableAtMs)
         assertEquals(true, AccessTimerPrefs.getInstance(context).lastKnownBlockingEnabled(serverId))
+    }
+
+    @Test
+    fun tapWithThePhoneOfflineSaysThereIsNoNetwork() {
+        mockkObject(WidgetNetwork)
+        every { WidgetNetwork.isPhoneOnline(any()) } returns false
+        server.shutdown()
+
+        runWorker()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(
+            context.getString(io.github.tsutsu3.pi_hole_client.R.string.widget_no_network_toast),
+            ShadowToast.getTextOfLatestToast(),
+        )
+    }
+
+    @Test
+    fun tapWithPiholeDownSaysItIsUnreachable() {
+        mockkObject(WidgetNetwork)
+        every { WidgetNetwork.isPhoneOnline(any()) } returns true
+        server.shutdown()
+
+        runWorker()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(
+            context.getString(io.github.tsutsu3.pi_hole_client.R.string.access_timer_unreachable_toast),
+            ShadowToast.getTextOfLatestToast(),
+        )
     }
 }

@@ -31,8 +31,11 @@ object WidgetTheme {
             WidgetStatus.BLOCKING_ON -> R.color.widget_action_button_on
             WidgetStatus.BLOCKING_OFF -> R.color.widget_action_button_off
             WidgetStatus.BLOCKING_FAILURE -> R.color.widget_action_button_failure
-            WidgetStatus.AUTH_REQUIRED -> R.color.widget_action_button_disabled
-            WidgetStatus.ERROR -> R.color.widget_action_button_disabled
+            WidgetStatus.AUTH_REQUIRED,
+            WidgetStatus.ERROR,
+            WidgetStatus.NO_NETWORK,
+            WidgetStatus.UNREACHABLE,
+            -> R.color.widget_action_button_disabled
         }
     }
 
@@ -43,6 +46,13 @@ object WidgetTheme {
      * so the user can assess status at a glance without reading text.
      */
     fun toggleIcon(status: WidgetStatus, enabled: Boolean): Int {
+        // Why there is no status, so the user knows what to fix.
+        when (status) {
+            WidgetStatus.NO_NETWORK -> return R.drawable.widget_icon_shield_no_network
+            WidgetStatus.UNREACHABLE -> return R.drawable.widget_icon_shield_unreachable
+            WidgetStatus.AUTH_REQUIRED -> return R.drawable.widget_icon_shield_auth
+            else -> Unit
+        }
         if (!enabled) {
             return R.drawable.widget_icon_shield_disabled
         }
@@ -50,8 +60,7 @@ object WidgetTheme {
             WidgetStatus.BLOCKING_ON -> R.drawable.widget_icon_shield_on
             WidgetStatus.BLOCKING_OFF -> R.drawable.widget_icon_shield_off
             WidgetStatus.BLOCKING_FAILURE -> R.drawable.widget_icon_shield_failure
-            WidgetStatus.AUTH_REQUIRED -> R.drawable.widget_icon_shield_disabled
-            WidgetStatus.ERROR -> R.drawable.widget_icon_shield_disabled
+            else -> R.drawable.widget_icon_shield_disabled
         }
     }
 }

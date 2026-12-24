@@ -15,6 +15,7 @@ import io.github.tsutsu3.pi_hole_client.widget.common.PaddResponseParser
 import io.github.tsutsu3.pi_hole_client.widget.common.PiHoleApiClient
 import io.github.tsutsu3.pi_hole_client.widget.common.piholeUrl
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetState
+import io.github.tsutsu3.pi_hole_client.widget.common.WidgetNetwork
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetStatus
 import io.github.tsutsu3.pi_hole_client.widget.data.AccessTimerPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.DeviceBypassPrefs
@@ -91,6 +92,15 @@ class ServerPaddWorker(
             PiHoleApiClient.isAuthFailure(resp.statusCode) -> {
                 if (WidgetDebugConfig.DEBUG) Log.w(TAG, "Auth failure: ${resp.statusCode}")
                 PaddResponseParser.placeholderState(serverId, server.alias, WidgetStatus.AUTH_REQUIRED, false)
+            }
+            resp.statusCode < 0 -> {
+                if (WidgetDebugConfig.DEBUG) Log.w(TAG, "No answer from Pi-hole")
+                PaddResponseParser.placeholderState(
+                    serverId,
+                    server.alias,
+                    WidgetNetwork.noAnswerStatus(applicationContext),
+                    false,
+                )
             }
             resp.statusCode !in 200..299 -> {
                 if (WidgetDebugConfig.DEBUG) Log.w(TAG, "API request failed: status=${resp.statusCode}")

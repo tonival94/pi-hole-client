@@ -2,4 +2,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="access_timer_cooldown_toast">Pi-holeは%1$s後に再び無効化できます</string>
     <string name="access_timer_unreachable_toast">Pi-holeに接続できません。接続を確認してください。</string>
+    <string name="widget_no_network_toast">ネットワークに接続されていません。Wi-Fi またはモバイルデータを確認してください。</string>
 </resources>

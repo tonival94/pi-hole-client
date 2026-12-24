@@ -14,6 +14,7 @@ import io.github.tsutsu3.pi_hole_client.widget.WidgetUpdateHelper
 import io.github.tsutsu3.pi_hole_client.widget.common.PiHoleApiClient
 import io.github.tsutsu3.pi_hole_client.widget.common.piholeUrl
 import io.github.tsutsu3.pi_hole_client.widget.common.ToggleWidgetState
+import io.github.tsutsu3.pi_hole_client.widget.common.WidgetNetwork
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetStatus
 import io.github.tsutsu3.pi_hole_client.widget.common.parseBlockingStatus
 import io.github.tsutsu3.pi_hole_client.widget.bypass.BypassResult
@@ -22,6 +23,7 @@ import io.github.tsutsu3.pi_hole_client.widget.bypass.DeviceRestore
 import io.github.tsutsu3.pi_hole_client.widget.data.AccessTimerPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.DeviceBypassPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.showCooldownToast
+import io.github.tsutsu3.pi_hole_client.widget.data.showNoNetworkToast
 import io.github.tsutsu3.pi_hole_client.widget.data.showUnreachableToast
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.updateFromToggle
@@ -110,11 +112,16 @@ class ServerToggleWorker(
                 // unless Pi-hole was known to be disabled (the tap meant "enable").
                 val timer = AccessTimerPrefs.getInstance(applicationContext)
                 val remainingMs = timer.cooldownRemainingMs()
+                val status = WidgetNetwork.noAnswerStatus(applicationContext)
                 if (remainingMs > 0L && timer.lastKnownBlockingEnabled(serverId) != false) {
                     showCooldownToast(applicationContext, remainingMs)
+                } else if (status == WidgetStatus.NO_NETWORK) {
+                    showNoNetworkToast(applicationContext)
                 } else {
                     showUnreachableToast(applicationContext)
                 }
+                broadcast(serverId, prefs, ToggleWidgetState(serverId, server.alias, status, false))
+                return Result.success()
             }
             broadcast(serverId, prefs, errorState(serverId, server.alias))
             return Result.success()

@@ -53,6 +53,8 @@ import io.github.tsutsu3.pi_hole_client.widget.common.WidgetSizingSpec
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetState
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetStatus
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetTheme
+import io.github.tsutsu3.pi_hole_client.widget.ui.CountdownLabel
+import io.github.tsutsu3.pi_hole_client.widget.ui.countdownFor
 import io.github.tsutsu3.pi_hole_client.widget.common.getWidgetSizingSpec
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.toWidgetState
@@ -175,6 +177,7 @@ private fun WidgetContent(
 
     Column(modifier = rootModifier) {
         WidgetHeader(
+            serverId = state.serverId,
             serverName = serverName,
             layoutType = layoutType,
             refreshAction = refreshAction,
@@ -251,6 +254,7 @@ private fun WidgetContent(
 
 @Composable
 private fun WidgetHeader(
+    serverId: String,
     serverName: String,
     layoutType: WidgetLayoutType,
     refreshAction: Action?,
@@ -286,6 +290,12 @@ private fun WidgetHeader(
                 buttonSize = spec.buttonSize,
                 iconSize = spec.buttonIconSize,
             )
+            Spacer(GlanceModifier.width(spec.spacing))
+        }
+
+        // The button is small here: the time left goes next to it.
+        countdownFor(serverId, status)?.let { countdown ->
+            CountdownLabel(countdown = countdown, fontSize = spec.titleFontSize)
             Spacer(GlanceModifier.width(spec.spacing))
         }
 

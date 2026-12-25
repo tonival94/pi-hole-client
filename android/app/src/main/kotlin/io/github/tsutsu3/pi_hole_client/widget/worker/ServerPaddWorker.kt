@@ -18,6 +18,7 @@ import io.github.tsutsu3.pi_hole_client.widget.common.WidgetState
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetNetwork
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetStatus
 import io.github.tsutsu3.pi_hole_client.widget.data.AccessTimerPrefs
+import io.github.tsutsu3.pi_hole_client.widget.data.BlockingCountdown
 import io.github.tsutsu3.pi_hole_client.widget.data.DeviceBypassPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.updateFrom
@@ -121,6 +122,10 @@ class ServerPaddWorker(
     }
 
     private suspend fun broadcast(serverId: String, prefs: WidgetPrefs, paddState: WidgetState) {
+        if (paddState.status == WidgetStatus.BLOCKING_ON) {
+            // Pi-hole is back on: no countdown any more.
+            BlockingCountdown.getInstance(applicationContext).setPiholeEnd(serverId, null)
+        }
         val state = paddState.copy(
             status = DeviceBypassPrefs.getInstance(applicationContext).effectiveStatus(serverId, paddState.status),
         )

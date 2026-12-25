@@ -43,6 +43,8 @@ import io.github.tsutsu3.pi_hole_client.widget.WidgetConstants
 import io.github.tsutsu3.pi_hole_client.widget.WidgetUpdateHelper
 import io.github.tsutsu3.pi_hole_client.widget.common.ToggleWidgetState
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetTheme
+import io.github.tsutsu3.pi_hole_client.widget.ui.CountdownShield
+import io.github.tsutsu3.pi_hole_client.widget.ui.countdownFor
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetPrefs
 import io.github.tsutsu3.pi_hole_client.widget.common.getWidgetSizingSpec
 import io.github.tsutsu3.pi_hole_client.widget.data.toToggleWidgetState
@@ -135,12 +137,13 @@ private fun ToggleWidgetContent(state: ToggleWidgetState) {
                 contentAlignment = Alignment.Center,
             ) {
                 // Shield icon (2dp upward via bottom padding)
-                Image(
-                    provider = ImageProvider(WidgetTheme.toggleIcon(state.status, state.actionsEnabled)),
+                CountdownShield(
+                    status = state.status,
+                    actionsEnabled = state.actionsEnabled,
+                    countdown = countdownFor(state.serverId, state.status),
+                    iconSize = iconSize,
                     contentDescription = context.getString(R.string.widget_toggle),
-                    modifier = GlanceModifier
-                        .size(iconSize)
-                        .padding(bottom = 2.dp),
+                    modifier = GlanceModifier.padding(bottom = 2.dp),
                 )
             }
 

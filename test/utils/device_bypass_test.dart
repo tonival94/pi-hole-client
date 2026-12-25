@@ -79,6 +79,17 @@ void main() {
     expect(await DeviceBypass.isActive('http://pi'), isFalse);
   });
 
+  test('expiresAt gives the end time, 0 for no end, null when not running', () async {
+    answer = (_) => {'active': true, 'expiresAtMs': 1234};
+    expect(await DeviceBypass.expiresAt('http://pi'), 1234);
+
+    answer = (_) => {'active': true};
+    expect(await DeviceBypass.expiresAt('http://pi'), 0);
+
+    answer = (_) => {'active': false, 'expiresAtMs': 1234};
+    expect(await DeviceBypass.expiresAt('http://pi'), isNull);
+  });
+
   test('disable and restore map the answer to a result', () async {
     answer = (_) => 'ok';
     expect(

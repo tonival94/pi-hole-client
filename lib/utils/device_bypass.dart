@@ -83,17 +83,23 @@ class DeviceBypass {
   }
 
   /// Whether some devices are off blocking right now.
-  static Future<bool> isActive(String serverAddress) async {
-    if (!isSupported) return false;
+  static Future<bool> isActive(String serverAddress) async =>
+      await expiresAt(serverAddress) != null;
+
+  /// When the devices come back on blocking (ms since epoch, 0 = no end), or
+  /// null when no per-device disable is running.
+  static Future<int?> expiresAt(String serverAddress) async {
+    if (!isSupported) return null;
     try {
       final raw = await _channel.invokeMapMethod<String, dynamic>(
         'getDeviceBypass',
         {'serverId': serverAddress},
       );
-      return raw?['active'] == true;
+      if (raw?['active'] != true) return null;
+      return (raw?['expiresAtMs'] as num?)?.toInt() ?? 0;
     } catch (e) {
-      logger.w('DeviceBypass isActive failed: $e');
-      return false;
+      logger.w('DeviceBypass expiresAt failed: $e');
+      return null;
     }
   }
 

@@ -10,6 +10,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import io.github.tsutsu3.pi_hole_client.widget.WidgetConstants
 import io.github.tsutsu3.pi_hole_client.widget.WidgetDebugConfig
+import io.github.tsutsu3.pi_hole_client.widget.WidgetUpdateHelper
 import io.github.tsutsu3.pi_hole_client.widget.common.PiHoleApiClient
 import io.github.tsutsu3.pi_hole_client.widget.common.piholeUrl
 import io.github.tsutsu3.pi_hole_client.widget.common.ToggleWidgetState
@@ -17,6 +18,7 @@ import io.github.tsutsu3.pi_hole_client.widget.common.WidgetNetwork
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetStatus
 import io.github.tsutsu3.pi_hole_client.widget.common.parseBlockingStatus
 import io.github.tsutsu3.pi_hole_client.widget.data.AccessTimerPrefs
+import io.github.tsutsu3.pi_hole_client.widget.data.BlockingCountdown
 import io.github.tsutsu3.pi_hole_client.widget.data.DeviceBypassPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.updateFromToggle
@@ -101,8 +103,9 @@ class ServerBlockingStatusWorker(
             }
             else -> {
                 try {
-                    val blocking = JSONObject(resp.body).optString("blocking")
-                    ToggleWidgetState(serverId, server.alias, parseBlockingStatus(blocking), true)
+                    val json = JSONObject(resp.body)
+                    rememberEnd(serverId, BlockingCountdown.endFrom(json))
+                    ToggleWidgetState(serverId, server.alias, parseBlockingStatus(json.optString("blocking")), true)
                 } catch (e: JSONException) {
                     if (WidgetDebugConfig.DEBUG) Log.w(TAG, "Invalid JSON response: ${e.message}")
                     errorState(serverId, server.alias)
@@ -112,6 +115,17 @@ class ServerBlockingStatusWorker(
 
         broadcast(serverId, prefs, state)
         return Result.success()
+    }
+
+    /** Saves when Pi-hole turns back on, and refreshes the widgets then. */
+    private fun rememberEnd(serverId: String, endsAtMs: Long?) {
+        BlockingCountdown.getInstance(applicationContext).setPiholeEnd(serverId, endsAtMs)
+        if (endsAtMs != null && endsAtMs > 0L) {
+            val delaySeconds = (endsAtMs - System.currentTimeMillis()) / 1000L + 2L
+            if (delaySeconds > 0L) {
+                WidgetUpdateHelper.scheduleDelayedRefresh(applicationContext, serverId, delaySeconds)
+            }
+        }
     }
 
     private suspend fun broadcast(serverId: String, prefs: WidgetPrefs, toggleState: ToggleWidgetState) {

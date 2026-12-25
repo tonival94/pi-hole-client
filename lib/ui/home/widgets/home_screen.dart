@@ -8,6 +8,7 @@ import 'package:pi_hole_client/ui/core/ui/helpers/responsive.dart';
 import 'package:pi_hole_client/ui/core/view_models/app_config_viewmodel.dart';
 import 'package:pi_hole_client/ui/core/view_models/servers_viewmodel.dart';
 import 'package:pi_hole_client/ui/core/view_models/status_viewmodel.dart';
+import 'package:pi_hole_client/ui/home/widgets/disable_fab.dart';
 import 'package:pi_hole_client/ui/home/widgets/disable_modal.dart';
 import 'package:pi_hole_client/ui/home/widgets/home_appbar.dart';
 import 'package:pi_hole_client/ui/home/widgets/home_charts.dart';
@@ -190,7 +191,7 @@ class _HomeFab extends StatelessWidget {
             curve: Curves.easeInOut,
             bottom: fabPosition(),
             right: 20,
-            child: FloatingActionButton(
+            child: DisableFab(
               onPressed: () async {
                 final serversVM = context.read<ServersViewModel>();
                 final statusVM = context.read<StatusViewModel>();
@@ -234,7 +235,6 @@ class _HomeFab extends StatelessWidget {
                   );
                 }
               },
-              child: const Icon(Icons.shield_rounded),
             ),
           ),
         ],

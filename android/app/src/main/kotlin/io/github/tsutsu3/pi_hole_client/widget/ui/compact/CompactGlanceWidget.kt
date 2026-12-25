@@ -49,6 +49,8 @@ import io.github.tsutsu3.pi_hole_client.widget.common.WidgetLayoutHint
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetState
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetStatus
 import io.github.tsutsu3.pi_hole_client.widget.common.WidgetTheme
+import io.github.tsutsu3.pi_hole_client.widget.ui.CountdownShield
+import io.github.tsutsu3.pi_hole_client.widget.ui.countdownFor
 import io.github.tsutsu3.pi_hole_client.widget.common.getLayoutHint
 import io.github.tsutsu3.pi_hole_client.widget.common.getWidgetSizingSpec
 import io.github.tsutsu3.pi_hole_client.widget.data.WidgetPrefs
@@ -184,6 +186,7 @@ private fun CompactWidgetContent(state: WidgetState) {
 
         // Right: Shield icon (clickable for toggle)
         ShieldIconBox(
+            serverId = state.serverId,
             status = state.status,
             actionsEnabled = state.actionsEnabled,
             toggleAction = toggleAction,
@@ -225,6 +228,7 @@ private fun CompactStatRow(
 
 @Composable
 private fun ShieldIconBox(
+    serverId: String,
     status: WidgetStatus,
     actionsEnabled: Boolean,
     toggleAction: Action,
@@ -248,10 +252,12 @@ private fun ShieldIconBox(
         modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
-        Image(
-            provider = ImageProvider(WidgetTheme.toggleIcon(status, actionsEnabled)),
+        CountdownShield(
+            status = status,
+            actionsEnabled = actionsEnabled,
+            countdown = countdownFor(serverId, status),
+            iconSize = iconSize,
             contentDescription = LocalContext.current.getString(R.string.widget_toggle),
-            modifier = GlanceModifier.size(iconSize),
         )
     }
 }

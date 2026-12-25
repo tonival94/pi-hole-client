@@ -21,6 +21,7 @@ import io.github.tsutsu3.pi_hole_client.widget.bypass.BypassResult
 import io.github.tsutsu3.pi_hole_client.widget.bypass.DeviceBypass
 import io.github.tsutsu3.pi_hole_client.widget.bypass.DeviceRestore
 import io.github.tsutsu3.pi_hole_client.widget.data.AccessTimerPrefs
+import io.github.tsutsu3.pi_hole_client.widget.data.BlockingCountdown
 import io.github.tsutsu3.pi_hole_client.widget.data.DeviceBypassPrefs
 import io.github.tsutsu3.pi_hole_client.widget.data.showCooldownToast
 import io.github.tsutsu3.pi_hole_client.widget.data.showNoNetworkToast
@@ -182,6 +183,16 @@ class ServerToggleWorker(
             } else {
                 if (WidgetDebugConfig.DEBUG) Log.w(TAG, "Toggle POST failed: status=${toggleResp.statusCode}")
                 parseBlockingStatus(currentBlocking)
+            }
+
+            if (toggleResp.statusCode in 200..299) {
+                // When Pi-hole turns back on, for the countdown on the widgets.
+                val endsAtMs = try {
+                    BlockingCountdown.endFrom(JSONObject(toggleResp.body))
+                } catch (e: JSONException) {
+                    if (nextBlocking) null else if (disableSeconds > 0L) System.currentTimeMillis() + disableSeconds * 1000L else 0L
+                }
+                BlockingCountdown.getInstance(applicationContext).setPiholeEnd(serverId, endsAtMs)
             }
 
             broadcast(serverId, prefs, ToggleWidgetState(serverId, server.alias, finalStatus, true))

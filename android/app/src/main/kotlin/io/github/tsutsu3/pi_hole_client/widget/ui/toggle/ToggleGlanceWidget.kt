@@ -6,8 +6,6 @@ import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.Image
-import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
@@ -53,8 +51,8 @@ import io.github.tsutsu3.pi_hole_client.widget.data.toToggleWidgetState
  * Glance widget for the 1x1 Pi-hole blocking toggle.
  *
  * Displays a colored shield icon (green = blocking ON, red = OFF) styled to
- * resemble a regular launcher icon.  A small Pi-hole client logo badge sits
- * in the bottom-end corner.
+ * resemble a regular launcher icon. While Pi-hole is disabled the time left
+ * is shown under the shield.
  *
  * Tap toggles blocking; long-press opens the system reconfigure menu.
  */
@@ -111,8 +109,6 @@ private fun ToggleWidgetContent(state: ToggleWidgetState) {
     val outerBoxSize = 68.dp
     val circleSize = 60.dp
     val iconSize = 44.dp
-    val badgeSize = 24.dp
-    val badgeOffset = 2.dp
 
     // Vertical layout: circular icon + text label below
     Column(
@@ -122,7 +118,7 @@ private fun ToggleWidgetContent(state: ToggleWidgetState) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Outer box: holds circular icon + badge overlay (badge outside circle)
+        // Outer box: keeps the circle the size of a launcher icon
         Box(
             modifier = GlanceModifier.size(outerBoxSize),
             contentAlignment = Alignment.Center,
@@ -147,19 +143,6 @@ private fun ToggleWidgetContent(state: ToggleWidgetState) {
                 )
             }
 
-            // Pi-hole client logo badge (positioned on outer box, not clipped by circle)
-            Box(
-                modifier = GlanceModifier
-                    .fillMaxSize()
-                    .padding(end = badgeOffset, bottom = badgeOffset),
-                contentAlignment = Alignment.BottomEnd,
-            ) {
-                Image(
-                    provider = ImageProvider(R.mipmap.ic_launcher),
-                    contentDescription = null,
-                    modifier = GlanceModifier.size(badgeSize),
-                )
-            }
         }
 
         // Text label with shadow effect

@@ -6,9 +6,10 @@ import 'package:pi_hole_client/ui/core/view_models/servers_viewmodel.dart';
 import 'package:pi_hole_client/utils/device_bypass.dart';
 import 'package:provider/provider.dart';
 
-/// Time left as 42:15, or 1:05:12 from one hour up.
+/// Time left as 42:15, or 1:05:12 from one hour up. Rounded up, so a
+/// countdown just started shows the full time and 00:00 only at the end.
 String formatCountdown(Duration left) {
-  final total = left.isNegative ? 0 : left.inSeconds;
+  final total = left.isNegative ? 0 : (left.inMilliseconds + 999) ~/ 1000;
   final hours = total ~/ 3600;
   final minutes = (total % 3600) ~/ 60;
   final seconds = total % 60;

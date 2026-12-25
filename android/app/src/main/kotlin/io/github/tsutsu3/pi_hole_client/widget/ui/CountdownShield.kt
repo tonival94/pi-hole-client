@@ -1,11 +1,13 @@
 package io.github.tsutsu3.pi_hole_client.widget.ui
 
 import android.os.SystemClock
+import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
@@ -14,7 +16,9 @@ import androidx.glance.LocalContext
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
+import androidx.glance.layout.height
 import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -62,7 +66,11 @@ fun CountdownShield(
                     color = ColorProvider(Color.White),
                 ),
             )
-            is Countdown.Until -> AndroidRemoteViews(remoteViews = chronometer(countdown.endsAtMs, R.layout.widget_countdown))
+            // A fixed size: Glance can't measure the Chronometer and cut it to "59:".
+            is Countdown.Until -> AndroidRemoteViews(
+                remoteViews = chronometer(countdown.endsAtMs, R.layout.widget_countdown, 12f),
+                modifier = GlanceModifier.width(minOf(56.dp, iconSize * 1.45f)).height(16.dp),
+            )
         }
     }
 }
@@ -79,8 +87,13 @@ fun CountdownLabel(countdown: Countdown, fontSize: TextUnit) {
                 color = ColorProvider(R.color.widget_text_primary),
             ),
         )
+        // A fixed size: Glance can't measure the Chronometer, and without one it
+        // takes the whole row and pushes out the name and the toggle.
         is Countdown.Until -> AndroidRemoteViews(
-            remoteViews = chronometer(countdown.endsAtMs, R.layout.widget_countdown_label),
+            remoteViews = chronometer(countdown.endsAtMs, R.layout.widget_countdown_label, fontSize.value),
+            modifier = GlanceModifier
+                .width((fontSize.value * 4.6f).dp)
+                .height((fontSize.value * 1.5f).dp),
         )
     }
 }
@@ -88,8 +101,9 @@ fun CountdownLabel(countdown: Countdown, fontSize: TextUnit) {
 private fun textSize(iconSize: Dp, factor: Float): TextUnit = (iconSize.value * 0.27f * factor).sp
 
 @Composable
-private fun chronometer(endsAtMs: Long, layout: Int): RemoteViews {
+private fun chronometer(endsAtMs: Long, layout: Int, textSizeSp: Float): RemoteViews {
     val views = RemoteViews(LocalContext.current.packageName, layout)
+    views.setTextViewTextSize(R.id.widget_countdown, TypedValue.COMPLEX_UNIT_SP, textSizeSp)
     val remainingMs = (endsAtMs - System.currentTimeMillis()).coerceAtLeast(0L)
     views.setChronometer(R.id.widget_countdown, SystemClock.elapsedRealtime() + remainingMs, null, true)
     views.setChronometerCountDown(R.id.widget_countdown, true)

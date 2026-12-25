@@ -3,8 +3,8 @@
      itself, so the widget doesn't need an update every second. -->
 <Chronometer xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_countdown"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
     android:gravity="center"
     android:includeFontPadding="false"
     android:maxLines="1"
